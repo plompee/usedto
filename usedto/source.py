@@ -1,0 +1,224 @@
+"""Finds which functions differ between two versions of a file."""
+
+from __future__ import annotations
+
+import ast
+import difflib
+from dataclasses import dataclass, field
+
+from .runner import Target
+
+
+@dataclass
+class Param:
+    name: str
+    annotation: ast.expr | None = None
+    default: ast.expr | None = None
+    kind: str = "normal"  # positional, normal, keyword, args, kwargs
+
+    @property
+    def required(self):
+        return self.default is None and self.kind not in ("args", "kwargs")
+
+
+@dataclass
+class Class:
+    name: str
+    params: list[Param] = field(default_factory=list)
+    members: list[str] = field(default_factory=list)  # for enums
+    abstract: bool = False
+
+
+@dataclass
+class Function:
+    name: str
+    kind: str
+    params: list[Param]
+    node: ast.AST
+    print: str  # the code without comments, layout or docstring
+
+    @property
+    def target(self):
+        return Target(
+            self.name, self.kind,
+            tuple(p.name for p in self.params if p.kind in ("args", "kwargs")),
+            tuple(p.name for p in self.params if p.kind == "positional"),
+        )  # fmt: skip
+
+
+@dataclass
+class Change:
+    """One thing to compare. `why` says what made it worth comparing."""
+
+    name: str
+    old: Function
+    new: Function
+    why: str
+    old_lines: frozenset  # changed line numbers in the old file, inside this function
+    new_lines: frozenset
+
+
+class Module:
+    def __init__(self, source: str):
+        self.source = source
+        self.tree = ast.parse(source)
+        self.functions: dict[str, Function] = {}
+        self.classes: dict[str, Class] = {}
+        self.constants: dict[str, str] = {}
+        self.aliases: dict[str, ast.expr] = {}
+        self.executable = _executable(compile(source, "<module>", "exec"))
+        self._walk(self.tree.body, "")
+        for node in self.tree.body:
+            targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, "target", None)]
+            for target in targets:
+                if isinstance(target, ast.Name) and getattr(node, "value", None) is not None:
+                    self.constants[target.id] = ast.dump(node.value)
+                    self.aliases[target.id] = node.value
+
+    def _walk(self, body, prefix):
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                self._function(node, prefix)
+            elif isinstance(node, ast.ClassDef):
+                self._class(node, prefix)
+                self._walk(node.body, f"{prefix}{node.name}.")
+            elif isinstance(node, (ast.If, ast.Try)) and not prefix:
+                self._walk(node.body, prefix)
+
+    def _function(self, node, prefix):
+        marks = [_last_name(d) for d in node.decorator_list]
+        if any(m in ("overload", "setter", "deleter", "fixture", "abstractmethod") for m in marks):
+            return
+        params = params_of(node.args)
+        kind = "function"
+        if prefix:
+            kind = "method"
+            if "staticmethod" in marks:
+                kind = "staticmethod"
+            elif "classmethod" in marks or node.name == "__new__":
+                kind, params = "classmethod", params[1:]
+            elif "property" in marks or "cached_property" in marks:
+                kind = "property"
+            if kind in ("method", "property"):
+                params = params[1:]
+        if prefix and node.name == "__init__":
+            kind, name = "class", prefix[:-1]
+        else:
+            name = prefix + node.name
+        self.functions[name] = Function(name, kind, params, node, _print(node))
+
+    def _class(self, node, prefix):
+        info = Class(prefix + node.name)
+        bases = [_last_name(b) for b in node.bases]
+        marks = [_last_name(d) for d in node.decorator_list]
+        info.abstract = "Protocol" in bases or any(
+            "abstractmethod" in [_last_name(d) for d in getattr(n, "decorator_list", [])] for n in node.body)
+        fields = [n for n in node.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)]
+        if any(b in ("Enum", "IntEnum", "StrEnum", "Flag", "IntFlag") for b in bases):
+            info.members = [t.id for n in node.body if isinstance(n, ast.Assign)
+                            for t in n.targets if isinstance(t, ast.Name) and not t.id.startswith("_")]
+        elif "dataclass" in marks or "NamedTuple" in bases or "BaseModel" in bases or "define" in marks:
+            for base in bases:
+                info.params += [p for p in self.classes.get(base, Class("")).params]
+            for n in fields:
+                if _last_name(n.annotation) == "ClassVar" or "init=False" in (n.value and ast.unparse(n.value) or ""):
+                    continue
+                info.params.append(Param(n.target.id, n.annotation, n.value, "keyword"))
+        else:
+            init = next((n for n in node.body if getattr(n, "name", "") == "__init__"), None)
+            if init:
+                info.params = params_of(init.args)[1:]
+            else:
+                info.params = next((self.classes[b].params for b in bases if b in self.classes), [])
+        self.classes[info.name] = info
+        # The part of a class outside its methods, such as field defaults, is compared by building one.
+        rest = [n for n in node.body if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+        if rest and not info.members and not info.abstract:
+            shell = ast.Module(body=rest + [ast.Expr(d) for d in node.decorator_list], type_ignores=[])
+            self.functions[info.name] = Function(info.name, "class", info.params, node, _print(shell))
+
+
+def params_of(args: ast.arguments) -> list[Param]:
+    plain = [*args.posonlyargs, *args.args]
+    defaults = [None] * (len(plain) - len(args.defaults)) + list(args.defaults)
+    out = [Param(a.arg, a.annotation, d, "positional" if a in args.posonlyargs else "normal")
+           for a, d in zip(plain, defaults)]
+    if args.vararg:
+        out.append(Param(args.vararg.arg, args.vararg.annotation, None, "args"))
+    out += [Param(a.arg, a.annotation, d, "keyword") for a, d in zip(args.kwonlyargs, args.kw_defaults)]
+    if args.kwarg:
+        out.append(Param(args.kwarg.arg, args.kwarg.annotation, None, "kwargs"))
+    return out
+
+
+def _last_name(node):
+    if isinstance(node, ast.Call):
+        node = node.func
+    if isinstance(node, ast.Subscript):
+        node = node.value
+    return getattr(node, "attr", getattr(node, "id", ""))
+
+
+class _Strip(ast.NodeTransformer):
+    """Removes docstrings, which are not behaviour."""
+
+    def visit(self, node):
+        self.generic_visit(node)
+        body = getattr(node, "body", None)
+        if isinstance(body, list) and body and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            first = body[0]
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+                node.body = body[1:] or [ast.Pass()]
+        return node
+
+
+def _print(node):
+    return ast.dump(_Strip().visit(ast.parse(ast.unparse(node))))
+
+
+def _names(node):
+    return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+
+def compare(old: Module, new: Module) -> tuple[list[Change], list[str], list[str]]:
+    """The functions to compare, plus the names that were added and removed."""
+    moved_constants = {k for k in old.constants.keys() & new.constants.keys()
+                       if old.constants[k] != new.constants[k]}
+    old_text, new_text = old.source.splitlines(), new.source.splitlines()
+    old_lines, new_lines = set(), set()
+    matcher = difflib.SequenceMatcher(None, old_text, new_text, autojunk=False)
+    for tag, a, b, c, d in matcher.get_opcodes():
+        if tag != "equal":
+            old_lines.update(range(a + 1, b + 1))
+            new_lines.update(range(c + 1, d + 1))
+
+    changes = []
+    for name in new.functions:
+        a, b = old.functions.get(name), new.functions[name]
+        if a is None or a.kind != b.kind:
+            continue
+        used = sorted(moved_constants & _names(b.node))
+        if a.print != b.print:
+            why = "its code changed"
+        elif used:
+            why = f"it uses {', '.join(used)}, which changed"
+        else:
+            continue
+        changes.append(Change(name, a, b, why, _inside(old_lines & old.executable, a.node),
+                              _inside(new_lines & new.executable, b.node)))
+    added = [n for n in new.functions if n not in old.functions]
+    removed = [n for n in old.functions if n not in new.functions]
+    return changes, added, removed
+
+
+def _executable(code):
+    """Line numbers that can run, inside functions. Docstrings, comments and signatures are not among them."""
+    lines = set()
+    for inner in code.co_consts:
+        if hasattr(inner, "co_lines"):
+            lines |= {n for _, _, n in inner.co_lines() if n and n != inner.co_firstlineno} | _executable(inner)
+    return lines
+
+
+def _inside(lines, node):
+    return frozenset(n for n in lines if node.lineno <= n <= node.end_lineno)

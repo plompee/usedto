@@ -1,0 +1,41 @@
+name: usedto
+description: Comment on a pull request with what its changed Python functions used to do, and what they do now
+branding: { icon: git-pull-request, color: green }
+inputs:
+  tests:
+    description: Test command whose real inputs should be reused, such as "pytest -q"
+    default: ""
+  check:
+    description: Set to true to fail when any behaviour changed
+    default: "false"
+  base:
+    description: The commit to compare with
+    default: ${{ github.event.pull_request.base.sha || github.event.before }}
+  comment:
+    description: Set to false to only write the job summary
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TESTS: ${{ inputs.tests }}
+        CHECK: ${{ inputs.check }}
+        COMMENT: ${{ inputs.comment }}
+        BASE: ${{ inputs.base }}
+        NUMBER: ${{ github.event.pull_request.number }}
+        GH_TOKEN: ${{ github.token }}
+        ACTION: ${{ github.action_path }}
+      run: |
+        git fetch --no-tags --depth=1 origin "$BASE"
+        options=()
+        [ -n "$TESTS" ] && options+=(--tests "$TESTS")
+        [ "$CHECK" = true ] && options+=(--check)
+        code=0
+        PYTHONPATH="$ACTION" python -m usedto "$BASE" --format markdown "${options[@]}" > "$RUNNER_TEMP/usedto.md" || code=$?
+        cat "$RUNNER_TEMP/usedto.md" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$COMMENT" = true ] && [ -n "$NUMBER" ] && [ "$code" -lt 2 ]; then
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body-file "$RUNNER_TEMP/usedto.md" \
+            || echo "::notice::The comment needs 'pull-requests: write' permission. The result is in the job summary."
+        fi
+        exit $code
