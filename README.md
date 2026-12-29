@@ -2,6 +2,10 @@
 
 `git diff` shows which lines changed. `usedto` shows what your code **used to** do, and what it does now.
 
+![Two versions of a function look equally good in git diff. usedto runs both and shows the call that now gives a different result](https://raw.githubusercontent.com/plompee/usedto/main/docs/usedto.gif)
+
+Try it in your browser: [plompee.github.io/usedto](https://plompee.github.io/usedto/)
+
 ```
 $ usedto main
 
@@ -62,6 +66,18 @@ usedto --check               # exit code 1 if any behaviour changed, for refacto
 
 `--tests` helps a lot if you have tests, because real inputs reach code that made-up ones do not.
 
+**With an AI assistant.** Run one of these in your project:
+
+```bash
+usedto agent install claude   # Claude Code
+usedto agent install codex    # Codex, then approve it there with /hooks
+usedto agent install cursor   # Cursor
+```
+
+From then on, each time the assistant finishes a turn, usedto compares your uncommitted Python changes with the last commit. If something behaves differently, the assistant gets the calls and has to look at them before it stops: it either fixes the code or tells you what changed. It hears about each difference once, and at most three times per conversation. If nothing changed, you notice nothing except a short wait.
+
+The command adds one hook to the project's own settings (`.claude/settings.json`, `.codex/hooks.json` or `.cursor/hooks.json`) and leaves the rest of the file as it is. To turn it off, delete that hook. For other assistants, put this into the file with their instructions, such as `AGENTS.md`: "After changing Python code, run `usedto` and explain every difference it shows."
+
 **To keep the old behaviour.** `usedto --write-tests tests/test_before.py` turns the examples into ordinary pytest tests. They pass on the old version and fail on the new one until the difference is gone. If a change was meant, delete its test.
 
 **Before every commit.** With [pre-commit](https://pre-commit.com), add this to `.pre-commit-config.yaml`. It shows the findings and does not block the commit. To block it, add `args: [--check]`.
@@ -101,7 +117,7 @@ jobs:
 2. **Make inputs.** They come from type hints, from how the code uses each value, and from numbers and strings written in the code, because limits and special cases are usually there. Classes from other files of the project are built too. It can also make files to read and write, open streams, regular expression matches, small functions, and objects that had other methods called first. Kinds of input that work are used more often. With `--tests`, the arguments your own tests send are recorded and used first.
 3. **Search.** Both versions run in separate processes. An input that reaches new lines in either one is kept and changed a little to make the next inputs. This is how it finds differences that need two unusual values together.
    If that shows nothing, the same is done with functions that call the changed one.
-4. **Compare.** Return values, errors, printed text, changes to the arguments and what is written to a made-up file all count. Every difference is run again, and results that vary from run to run are left out.
+4. **Compare.** Return values, errors, printed text, changes to the arguments and what is written to a made-up file all count. Every difference is run again, and results that vary from run to run are left out. A private attribute that only one version has, or that only stores a result (`_cache`, `_hash`), is not a difference.
 5. **Boil down.** Each difference is shrunk to the simplest input that still takes the same route through the code.
 
 6. **Find the reason.** Each edit is undone on its own and the example is run again. If the old result comes back and other results stay as they were, that edit is named. If a few others move too, it says "probably". If no single edit explains it, it gives no reason.
@@ -164,6 +180,7 @@ A function whose behaviour changed usually takes a few seconds. If no difference
 | `worker.py`, `project.py` | Handle processes and git |
 | `record.py` | Records real inputs from your tests |
 | `pin.py` | Writes the examples as pytest tests |
+| `agent.py` | Tells an AI assistant what its change did |
 
 It has no dependencies. Run the tests with `uv run pytest`.
 

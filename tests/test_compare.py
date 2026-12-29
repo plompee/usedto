@@ -9,6 +9,7 @@ import sys
 import pytest
 
 from usedto.playground import compare_sources
+from usedto.report import _cut_both
 
 
 def results(old, new, seconds=1.0):
@@ -128,3 +129,74 @@ def test_chance_is_not_mistaken_for_a_difference():
     old = "import os\ndef f(n: int):\n    pick = os.urandom(1)[0] % 2\n    return pick\n"
     for _ in range(3):
         assert one(old, old.replace("pick", "choice"))["status"] == "same"
+
+
+def test_a_change_of_type_does_not_hide_a_change_of_value():
+    old = "def f(paid: float, days: int):\n    if days > 30:\n        return 0.0\n    return round(max(paid - 2, 0), 2)\n"
+    r = one(old, old.replace("days > 30", "days >= 30"))
+    assert r["examples"][0]["used_to"] not in ("return 0", "return 0.0")
+    assert "30" in r["examples"][0]["call"]
+
+
+BOX = """class Box:
+    def __init__(self, size: int):
+        self.size = size
+        self._left = size
+
+    def take(self, n: int):
+        self._left -= n
+        return self
+
+    def left(self):
+        return self._left
+"""
+
+
+def test_a_new_private_attribute_is_no_difference():
+    new = BOX.replace("        self._left = size\n", "        self._left = size\n        self._cache = None\n").replace(
+        "        self._left -= n\n", "        self._cache = n\n        self._left -= n\n")
+    assert {r["name"]: r["status"] for r in compare_sources(BOX, new, 1.0)["results"]} == {"Box": "same", "Box.take": "same"}
+
+
+def test_a_result_that_is_stored_for_later_is_no_difference():
+    new = BOX.replace("        self._left = size\n", "        self._left = size\n        self._cache = None\n")
+    newer = new.replace("        return self._left\n", "        self._cache = self._left\n        return self._cache\n")
+    assert results(new, newer)["Box.left"]["status"] == "same"
+
+
+def test_a_wrong_private_attribute_is_a_difference():
+    found = results(BOX, BOX.replace("self._left -= n", "self._left -= n + 1"))
+    assert found["Box.take"]["status"] == "changed"
+
+
+def test_changed_attributes_are_named_one_by_one():
+    old = "class A:\n    def __init__(self, x: int):\n        self.x = x\n        self.y = 1\n\n    def go(self):\n        self.y = 2\n"
+    example = results(old, old.replace("self.y = 2", "self.y = 3"))["A.go"]["examples"][0]
+    assert (example["used_to"], example["now"]) == ("leave self.y = 2", "leaves self.y = 3")
+
+
+def test_an_argument_that_was_different_before_the_call_is_no_difference():
+    old = ("class A:\n    def __init__(self, x: int):\n        self.x = x\n        self.word = 'old'\n\n\n"
+           "def wrap(a: A):\n    result = [a]\n    return result\n")
+    new = old.replace("'old'", "'new'").replace("    result = [a]\n    return result", "    return [a]")
+    found = results(old, new)
+    assert (found["A"]["status"], found["wrap"]["status"]) == ("changed", "same")
+
+
+def test_long_results_are_cut_where_they_differ():
+    a, b = _cut_both(f"return {'x' * 300}1{'y' * 300}", f"returns {'x' * 300}2{'y' * 300}")
+    assert "x1y" in a and "x2y" in b and max(len(a), len(b)) <= 160
+
+
+def test_a_change_that_breaks_the_constructor():
+    old = ("class Rows:\n    def __init__(self, first: str):\n        self.width = len(self.names(first))\n\n"
+           "    def names(self, line: str):\n        return line.split(',')\n")
+    example = results(old, old.replace("return line.split(',')", "line.split(',')"))["Rows.names"]["examples"][0]
+    assert example["now"].startswith("fails to be built: TypeError")
+
+
+def test_a_changed_constructor_is_not_blamed_on_every_method():
+    old = "class A:\n    def __init__(self, x: int):\n        self.x = x\n\n    def go(self):\n        y = self.x\n        return y\n"
+    new = old.replace("        self.x = x\n", "        self.x = 1 // (x - x)\n").replace("        y = self.x\n        return y", "        return self.x")
+    found = results(old, new)
+    assert (found["A"]["status"], found["A.go"]["status"]) == ("changed", "untested")

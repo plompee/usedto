@@ -1,6 +1,6 @@
 [project]
 name = "usedto"
-version = "0.4.0"
+version = "0.5.0"
 description = "A git diff that shows what your Python code used to do, and what it does now"
 readme = "README.md"
 license = "MIT"
@@ -12,6 +12,7 @@ dependencies = []
 usedto = "usedto.cli:main"
 
 [project.urls]
+Website = "https://plompee.github.io/usedto/"
 Source = "https://github.com/plompee/usedto"
 
 [dependency-groups]

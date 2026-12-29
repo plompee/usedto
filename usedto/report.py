@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import sys
 from dataclasses import asdict
 
@@ -14,6 +15,15 @@ LONG = 160
 
 def _cut(text, limit=LONG):
     return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _cut_both(a, b, limit=LONG):
+    """Two long texts, cut so that the place where they start to differ can be seen."""
+    starts = [text.find(" ") + 1 for text in (a, b)]  # after "return" and "returns"
+    same = len(os.path.commonprefix([a[starts[0]:], b[starts[1]:]]))
+    if max(len(a), len(b)) <= limit or same < limit * 3 // 4:
+        return _cut(a, limit), _cut(b, limit)
+    return tuple(_cut(f"{text[:s + 30]} … {text[s + same - 40:]}", limit) for text, s in zip((a, b), starts))
 
 
 def _counts(report):
@@ -63,9 +73,10 @@ def terminal(report: Report, colour=None) -> str:
             if r.status == "changed":
                 out.append(f"  {paint('1;33', '≠')} {paint('1', r.name)}")
                 for e in r.examples:
+                    used_to, now = _cut_both(e.used_to, e.now)
                     out.append(f"      {_cut(e.call)}{paint('2', '   (from your tests)') if e.real else ''}")
-                    out.append(f"        used to {paint('31', _cut(e.used_to))}")
-                    out.append(f"        now     {paint('32', _cut(e.now))}")
+                    out.append(f"        used to {paint('31', used_to)}")
+                    out.append(f"        now     {paint('32', now)}")
                     if e.why:
                         out.append(f"        because {_cut(e.why)}")
             elif r.status == "same":
@@ -92,7 +103,7 @@ def markdown(report: Report) -> str:
     changed = [(f, r) for f in report.files for r in f.results if r.status == "changed"]
     if changed:
         out += ["", "| Call | Used to | Now | Because |", "|---|---|---|---|"]
-        out += [f"| {code(e.call)} | {code(e.used_to)} | {code(e.now)} | {_cell(e.why)} |" for _, r in changed for e in r.examples]
+        out += [f"| {code(e.call)} | {' | '.join(map(code, _cut_both(e.used_to, e.now)))} | {_cell(e.why)} |" for _, r in changed for e in r.examples]
     rest = [r for r in report.results if r.status != "changed"]
     if rest:
         out += ["", "<details><summary>Everything else</summary>", ""]

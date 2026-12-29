@@ -66,7 +66,14 @@ def _folder():
 made: dict[str, bytes] = {}
 FILES = _folder()
 TOOLS = {"a_file": a_file, "Path": pathlib.Path, "io": io, "re": re, "SimpleNamespace": types.SimpleNamespace}
+# Stored hashes and results, and docstrings: how an object remembers things, not what it is.
+ASIDE = re.compile(r"_\w*cache\w*|_+(cached_)?hash|__\w+__")
 PLAIN = (int, float, str, bytes, bool, type(None), complex)
+SHOWN_WHOLE = (dict, list, tuple, set, frozenset, enum.Enum, Iterator, BaseException, io.StringIO, io.BytesIO)
+
+
+class Gone(Exception):
+    """The class of a made-up input is not in this version."""
 
 
 @dataclass
@@ -141,6 +148,8 @@ def build(value, module):
 def _look_up(value, module):
     found = importlib.import_module(value.home) if value.home else module
     for part in value.name.split("."):
+        if not hasattr(found, part):
+            raise Gone(value.name)
         found = getattr(found, part)
     return found
 
@@ -214,9 +223,50 @@ def describe(value, exact=False, depth=0, seen=()) -> str:
     if isinstance(value, BaseException):
         return f"{kind.__name__}({', '.join(map(inner, value.args))})"
     state = _state(value)
+    if state is not None and not exact:
+        public = [f"{k}={inner(v)}" for k, v in sorted(state.items()) if not k.startswith("_")]
+        private = [f"\x02{kind.__name__}.{k}\x01, {k}={inner(v)}\x03" for k, v in sorted(state.items())
+                   if k.startswith("_") and not ASIDE.fullmatch(k)]
+        return f"{kind.__name__}({', '.join(public)}{''.join(private)})"
     if state is not None:
         return f"{kind.__name__}({', '.join(f'{k}={inner(v)}' for k, v in state.items())})"
     return ADDRESS.sub("", repr(value))
+
+
+def private(text) -> set:
+    """The private attributes mentioned in a compared text, as Class.name."""
+    return set(re.findall(r"\x02([^\x01]*)\x01", text)) if "\x02" in text else set()
+
+
+def without(text, names) -> str:
+    """A compared text without some private attributes and everything inside them."""
+    if not names:
+        return text
+    kept, skipping = [], 0
+    for part in re.split(r"(\x02[^\x01]*\x01|\x03)", text):
+        if skipping:
+            skipping += part.startswith("\x02") - (part == "\x03")
+        elif part.startswith("\x02") and part[1:-1] in names:
+            skipping = 1
+        else:
+            kept.append(part)
+    return "".join(kept)
+
+
+def readable(text) -> str:
+    """A compared text without the marks around private attributes."""
+    if "\x02" not in text:
+        return text
+    return re.sub(r"\x02[^\x01]*\x01|\x03", "", re.sub(r"(^|\()\x02[^\x01]*\x01, ", r"\1", text))
+
+
+def attributes(value) -> dict:
+    """What there is to see in an object, attribute by attribute. Anything else has just one part, with no name."""
+    state = _state(value) if type(value) not in PLAIN and not isinstance(value, SHOWN_WHOLE) else None
+    if state is None:
+        return {"": describe(value)}
+    return {k: (type(value).__name__, describe(v, depth=1, seen=(id(value),))) for k, v in state.items()
+            if not ASIDE.fullmatch(k)}
 
 
 def _state(value):

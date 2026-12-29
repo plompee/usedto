@@ -180,3 +180,14 @@ def test_inputs_can_use_classes_from_the_tests(repo, capsys):
     main(["--seconds", "1", "--format", "json", "--tests", f"PYTHONPATH=$PYTHONPATH:src {sys.executable} -m pytest -q tests"])
     (result,) = json.loads(capsys.readouterr().out)["files"][0]["results"]
     assert any(e["real"] and e["used_to"] == "return 'tea:41'" for e in result["examples"])
+
+
+def test_folders_and_addresses_are_not_differences(repo, capsys):
+    file, git = repo
+    text = "import os, sys\ndef f(x: int):\n    y = x\n    return f'{sys.argv} {os.getcwd()} {__file__} {object()} {y}'\n"
+    file.write_text(text)
+    git("commit", "-qam", "f")
+    file.write_text(text.replace("y", "z").replace("szs", "sys"))
+    main(["--seconds", "1", "--format", "json"])
+    (result,) = json.loads(capsys.readouterr().out)["files"][0]["results"]
+    assert result["status"] == "same", result["examples"]

@@ -144,6 +144,7 @@ def serve(root, module, filename, *folders):
         if os.path.isdir(folder):
             sys.path.insert(0, folder)
     sys.path += folders  # last, so that the right version of the project itself is found first
+    sys.argv = [module]  # it held our own arguments
     runner = None
     while True:
         try:
@@ -155,7 +156,7 @@ def serve(root, module, filename, *folders):
                 loaded = importlib.import_module(module)
                 if os.path.realpath(loaded.__file__) != os.path.realpath(filename):
                     raise ImportError(f"{module} was loaded from {loaded.__file__}")
-                runner = Runner(loaded, loaded.__file__)
+                runner = Runner(loaded, loaded.__file__, root=root)
                 _write(answers, True)
             except (Exception, SystemExit) as error:
                 _write(answers, f"{type(error).__name__}: {error}")

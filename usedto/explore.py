@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import functools
 import random
 import time
 from dataclasses import dataclass, field
@@ -10,7 +11,7 @@ from dataclasses import dataclass, field
 from .blame import blame
 from .guess import Guesser, Pool, smaller
 from .source import Change, Module
-from .values import Make, Special, show
+from .values import Make, Special, private, readable, show, without
 
 BATCH = 40  # at most; slow code gets smaller batches, so the time limit holds
 QUIET = 2000  # once a difference is known, stop after this many inputs in a row that did nothing new
@@ -171,7 +172,9 @@ def _search(change, old_module, new_module, old, new, recorded, seconds, limit, 
                 built_error = a.shown or b.shown
                 if a.error in UNSUPPORTED:
                     guesser.learn(kinds, inputs, False, False)
-                if a.kind == b.kind or a.kind != "return":
+                # Building an object can fail because of this change. But if the constructor changed as well, or the
+                # class is gone, then that is said somewhere else.
+                if a.kind != "return" or b.error == "Gone" or _classes(inputs) & set(altered):
                     continue
             if "refused" in (a.kind, b.kind):
                 refused += 1
@@ -249,16 +252,22 @@ def _examples(result, groups, change, compare, ends, explain):
             result.note = "some results differ from run to run, so they were left out"
             continue
         used_to, now = _tell(a, b)
-        found.append((Example(_call(change, inputs), used_to, now, "", is_real, inputs), key[:2], a))
+        found.append((Example(_call(change, inputs), used_to, now, "", is_real, inputs), key[:2], a, b.text))
 
     # Without type hints the inputs are guesses, and a wrong guess often ends in one of these errors.
     if any(p.annotation is None for p in change.old.params):
         sensible = [f for f in found if f[0].real or f[1][1][6:] not in UNSUPPORTED]
         found = sensible or found
 
+    # That an object cannot be built is worth saying only if nothing else can be said.
+    found = [f for f in found if f[1][1] != "unbuilt"] or found
+
+    # 0 turned into 0.0 is worth saying only if nothing more important happened.
+    found = [f for f in found if not _nearly_equal(f[2].text, f[3]) or f[0].real] or found
+
     seen = set()
     olds = {}
-    for example, labels, a in found:
+    for example, labels, a, _ in found:
         mark = (labels, example.used_to, example.now)
         if mark not in seen and example.call not in {e.call for e in result.examples}:
             seen.add(mark)
@@ -328,7 +337,18 @@ def _boil_down(inputs, still, change, ends):
 
 def _key(a, b):
     """Differences that take the same route through both versions usually have the same reason."""
-    return _label(a), _label(b), a.lines, b.lines
+    return _label(a), _label(b), a.lines, b.lines, _nearly_equal(a.text, b.text)
+
+
+@functools.lru_cache(10_000)
+def _nearly_equal(a, b):
+    """0 and 0.0 differ, but that must not hide a bigger difference on the same route."""
+    if a == b or len(a) + len(b) > 500:
+        return False  # the same answer, so something else must differ
+    try:
+        return ast.literal_eval(a) == ast.literal_eval(b)
+    except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+        return False
 
 
 def _label(outcome):
@@ -339,10 +359,23 @@ def _rank(key):
     """Differences between two real answers come first, and changes of wording in an error come last."""
     a, b = key[0], key[1]
     if a == b == "return":
-        return 0
+        return 0 if not key[4] else 1.5
+    if b == "unbuilt":
+        return 4
     if a == "return":
         return 1
     return 3 if a == b else 2
+
+
+def _classes(value) -> set:
+    """The names of all classes that are needed to build some inputs."""
+    if isinstance(value, dict):
+        return set().union(*map(_classes, value.values()), *map(_classes, value))
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return set().union(*map(_classes, value))
+    if isinstance(value, Make):
+        return {value.name} | _classes(value.kwargs) | _classes([kwargs for _, kwargs in value.calls])
+    return _classes(value.parts) if isinstance(value, Special) else set()
 
 
 def _cost(inputs):
@@ -354,7 +387,9 @@ def _odd(value):
     if isinstance(value, str):
         return sum(0.3 for c in value if not c.isascii() or not c.isprintable())
     if isinstance(value, (int, float)):
-        return 3 if value < 0 or value != value else 0
+        if value < 0 or value != value:
+            return 3
+        return 0 if value % 1 == 0 else 0.5  # 1.0 is easier to follow than 0.1
     if isinstance(value, (list, tuple, set)):
         return sum(map(_odd, value))
     if isinstance(value, Make):
@@ -391,11 +426,12 @@ def _tell(a, b):
             return "never finish" if not s else "does not finish"
         if o.kind == "unbuilt":
             return f"fail{s} to be built: {o.shown}"
-        if o.text == other.text and other.kind == "return":
+        mine, its = private(o.text), private(other.text)
+        if other.kind == "return" and without(o.text, mine - its) == without(other.text, its - mine):
             if o.printed != other.printed:
                 return f"print{s} {o.printed!r}"
             if o.after != other.after:
-                return f"leave{s} {o.after}" if o.after else f"leave{s} its arguments alone"
+                return f"leave{s} {readable(o.after)}" if o.after else f"leave{s} its arguments alone"
         return f"return{s} {o.shown}"
 
     return one(a, b, ""), one(b, a, "s")

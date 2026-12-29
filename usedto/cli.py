@@ -6,7 +6,7 @@ import argparse
 import pathlib
 import sys
 
-from . import __version__, report
+from . import __version__, agent, report
 from .pin import as_tests
 from .project import Problem, run
 
@@ -17,11 +17,19 @@ EXAMPLES = """examples:
   usedto --tests "pytest -q"      also use the real inputs your tests send
   usedto --write-tests tests/test_before.py
                                   keep the old behaviour as tests
+  usedto agent install claude     let Claude Code see what its changes did (also: codex, cursor)
   usedto --check                  exit with code 1 if any behaviour changed (for refactors)
 """
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["agent"]:
+        try:
+            return agent.main(argv[1:])
+        except Problem as problem:
+            print(f"usedto: {problem}", file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(
         prog="usedto", description="Shows what your changed Python functions used to do, and what they do now.",
         epilog=EXAMPLES, formatter_class=argparse.RawDescriptionHelpFormatter)  # fmt: skip

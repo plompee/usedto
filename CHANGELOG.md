@@ -1,5 +1,17 @@
 # Changes
 
+## 0.5.0
+
+- `usedto agent install claude`, `codex` or `cursor`: the assistant is told what its change did before it says it is finished.
+- Tried on real releases of well-known packages, which showed several kinds of noise. These are gone:
+  - Private attributes that exist in only one version or only store a result, and the order of attributes are no longer differences.
+  - Memory addresses and folder names inside texts are no longer differences.
+  - An argument that was already different before the call no longer counts against the function that got it.
+  - An object that can no longer be built is reported where it is built, not in each of its methods.
+- Says which attribute of an object changed, instead of writing out the whole object twice.
+- Long results are cut around the place where they differ.
+- `0` turning into `0.0` no longer hides a bigger difference.
+
 ## 0.4.0
 
 - Understands projects of several files: classes and constants from other files are used to make inputs.
