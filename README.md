@@ -154,8 +154,8 @@ I measured it on functions from Python's standard library, which has few type hi
 | 335 mistakes | Version 0.2 | Now |
 |---|---|---|
 | Shown, with an example | 146 (44%) | 212 (63%) |
-| Said it could not test the change | 157 (47%) | 89 (27%) |
-| Said "no difference found" | 32 (10%) | 34 (10%) |
+| Said it could not test the change | 157 (47%) | 90 (27%) |
+| Said "no difference found" | 32 (10%) | 33 (10%) |
 
 | Renaming local variables, which changes nothing (95 times) | Version 0.2 | Now |
 |---|---|---|
