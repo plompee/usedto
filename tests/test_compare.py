@@ -200,3 +200,9 @@ def test_a_changed_constructor_is_not_blamed_on_every_method():
     new = old.replace("        self.x = x\n", "        self.x = 1 // (x - x)\n").replace("        y = self.x\n        return y", "        return self.x")
     found = results(old, new)
     assert (found["A"]["status"], found["A.go"]["status"]) == ("changed", "untested")
+
+
+def test_json_text_with_many_keys_does_not_grow_without_end():
+    keys = "".join(f"    total += len(str(data.get('key{i}')))\n" for i in range(12))
+    old = f"import json\n\n\ndef f(text: str):\n    data = json.loads(text)\n    total = 0\n{keys}    return total\n"
+    assert one(old, old.replace("total = 0", "total = 1"))["status"] == "changed"

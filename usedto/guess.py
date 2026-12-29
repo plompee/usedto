@@ -85,6 +85,7 @@ class Pool:
 class Guesser:
     def __init__(self, module: Module, pool: Pool, rng: random.Random):
         self.module, self.pool, self.rng = module, pool, rng
+        self.in_json = False
         self.options: dict[str, dict] = {}  # for values without type hints: what they might be, and how likely
         self.steps: dict[str, list] = {}  # methods that prepare an object of a class for the real call
         self.good: dict[str, list] = {}  # objects that could be built, by class
@@ -370,8 +371,12 @@ class Guesser:
             if pool.floats and rng.random() < 0.5:
                 return rng.choice(pool.floats)
             return rng.choice(FLOATS) if rng.random() < 0.7 else round(rng.uniform(-50, 200), 2)
-        if head == "str" and pool.json and rng.random() < 0.4:
-            return json.dumps(_plain(self.make(("dict", ("str",), rng.choice([ANY, ("str",), ("dict", ("str",), ANY)])), 1)))
+        if head == "str" and pool.json and not self.in_json and rng.random() < 0.4:
+            self.in_json = True  # JSON text inside JSON text would have no end
+            try:
+                return json.dumps(_plain(self.make(("dict", ("str",), rng.choice([ANY, ("str",), ("dict", ("str",), ANY)])), 1)))
+            finally:
+                self.in_json = False
         if head == "str":
             if pool.strings and rng.random() < 0.55:
                 parts = [rng.choice(pool.strings if rng.random() < 0.7 else STRINGS) for _ in range(rng.randint(1, 3))]

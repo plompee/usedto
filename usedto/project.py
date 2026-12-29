@@ -117,9 +117,16 @@ def run(folder=".", spec=None, only=None, tests=None, seconds=3.0, python=None, 
                 return explore(change, old, new, *workers, recorded=real, seconds=seconds)
             except ImportError as error:
                 return Result(change.name, change.why, "untested", note=f"the file could not be imported ({error})")
+            except Exception as error:  # a mistake in usedto must not cost the results of all other functions
+                for worker in workers:
+                    worker.close()
+                workers = None
+                return Result(change.name, change.why, "untested",
+                              note=f"usedto itself failed here, please report it ({type(error).__name__}: {error})")
             finally:
-                with lock:
-                    idle.setdefault(path, []).append(workers)
+                if workers:
+                    with lock:
+                        idle.setdefault(path, []).append(workers)
 
         # Starting Python and importing the code takes longer than many searches, so pairs of processes are reused.
         idle, lock = {}, threading.Lock()

@@ -11,6 +11,7 @@
 - Says which attribute of an object changed, instead of writing out the whole object twice.
 - Long results are cut around the place where they differ.
 - `0` turning into `0.0` no longer hides a bigger difference.
+- Fixed: made-up JSON text could contain JSON text without end, which stopped the whole run. If usedto itself fails on one function, the others are now still compared.
 
 ## 0.4.0
 

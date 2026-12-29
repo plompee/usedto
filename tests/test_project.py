@@ -191,3 +191,20 @@ def test_folders_and_addresses_are_not_differences(repo, capsys):
     main(["--seconds", "1", "--format", "json"])
     (result,) = json.loads(capsys.readouterr().out)["files"][0]["results"]
     assert result["status"] == "same", result["examples"]
+
+
+def test_a_mistake_of_our_own_costs_one_function_only(repo, monkeypatch, capsys):
+    from usedto import project
+    real = project.explore
+
+    def broken(change, *args, **kwargs):
+        if change.name == "add_vat":
+            raise RecursionError("too deep")
+        return real(change, *args, **kwargs)
+
+    monkeypatch.setattr(project, "explore", broken)
+    file, _ = repo
+    file.write_text(OLD.replace("0.2)", "0.25)"))
+    main(["--seconds", "1"])
+    out = capsys.readouterr().out
+    assert "? add_vat  not tested: usedto itself failed here" in out
