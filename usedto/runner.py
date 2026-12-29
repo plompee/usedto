@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import contextlib
 import io
 import random
 import signal
 import sys
 import threading
+import types
 from dataclasses import dataclass, field
 
 from .guard import Guard, OutsideWorld
@@ -15,6 +15,7 @@ from .values import build, describe
 
 MAX_LINES = 100_000  # lines of the tested file one call may run
 MAX_SECONDS = 0.5
+TOOL = 4  # an id for sys.monitoring that debuggers, coverage and profilers do not use
 
 
 class TooSlow(BaseException):
@@ -46,9 +47,57 @@ class Outcome:
             other.kind, other.text, other.error, other.printed, other.after)  # fmt: skip
 
 
+class Lines:
+    """Notes which lines of one file run. One of these is shared by all versions in a process."""
+
+    def __init__(self):
+        self.filename, self.seen, self.left = None, set(), MAX_LINES
+        # Python 3.12 can report lines without slowing down everything else.
+        self.fast = hasattr(sys, "monitoring") and sys.monitoring.get_tool(TOOL) is None
+        if self.fast:
+            monitoring = sys.monitoring
+            monitoring.use_tool_id(TOOL, "usedto")
+            monitoring.register_callback(TOOL, monitoring.events.LINE, self._line)
+
+    def watch(self, filename):
+        if self.fast and filename != self.filename:
+            sys.monitoring.restart_events()  # lines of the other version were switched off
+        self.filename = filename
+
+    def start(self):
+        self.seen, self.left = set(), MAX_LINES
+        if self.fast:
+            if not sys.monitoring.get_events(TOOL):
+                sys.monitoring.set_events(TOOL, sys.monitoring.events.LINE)
+        else:
+            sys.settrace(self._trace_call)
+
+    def stop(self):
+        if not self.fast:
+            sys.settrace(None)
+
+    def _line(self, code, line):
+        if code.co_filename != self.filename:
+            return sys.monitoring.DISABLE  # never ask about this line again
+        self.seen.add(line)
+        self.left -= 1
+        if self.left < 0:
+            self.left = MAX_LINES
+            raise TooSlow
+
+    def _trace_call(self, frame, event, arg):
+        return self._trace_line if frame.f_code.co_filename == self.filename else None
+
+    def _trace_line(self, frame, event, arg):
+        if event == "line":
+            self._line(frame.f_code, frame.f_lineno)
+        return self._trace_line
+
+
 class Runner:
-    def __init__(self, module, filename, guard=None):
+    def __init__(self, module, filename, guard=None, lines=None):
         self.module, self.filename = module, filename
+        self.lines = lines or Lines()
         self.guard = guard or Guard()
         self.can_alarm = hasattr(signal, "setitimer") and threading.current_thread() is threading.main_thread()
         if self.can_alarm:
@@ -61,62 +110,67 @@ class Runner:
     def _alarm(*_):
         raise TooSlow  # and again every tenth of a second, in case the tested code swallowed the first one
 
-    def run(self, target: Target, inputs: dict) -> Outcome:
-        lines, budget = set(), [MAX_LINES]
-
-        def on_line(frame, event, arg):
-            if event == "line":
-                lines.add(frame.f_lineno)
-                budget[0] -= 1
-                if budget[0] < 0:
-                    raise TooSlow
-            return on_line
-
-        def on_call(frame, event, arg):
-            return on_line if frame.f_code.co_filename == self.filename else None
-
+    def run(self, target: Target, inputs: dict, exact=False) -> Outcome:
+        """Make one call. With exact=True the result is also written the way people want to read it."""
         random.seed(0)
-        values, before = {}, {}
-        printed = io.StringIO()
-        previous = sys.gettrace()
+        values, before, after = {}, {}, ""
+        printed, real_out, real_err = io.StringIO(), sys.stdout, sys.stderr
         outcome = Outcome("slow")
+        self.lines.watch(self.filename)
         try:
             if self.can_alarm:
                 signal.setitimer(signal.ITIMER_REAL, MAX_SECONDS, 0.1)
-            with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
-                try:
-                    values = {k: build(v, self.module) for k, v in inputs.items()}
-                    call = self._callable(target, values)
-                except (Exception, SystemExit) as error:  # the made-up object could not be built, so there is nothing to test
-                    return Outcome("unbuilt", error=type(error).__name__, shown=f"{type(error).__name__}: {error}")
+            sys.stdout, sys.stderr = printed, io.StringIO()
+            try:
+                values = {k: build(v, self.module) for k, v in inputs.items()}
+                call = self._callable(target, values)
                 before = {k: describe(v) for k, v in values.items() if _can_change(v)}
-                self.guard.on, self.guard.hit = True, None
-                sys.settrace(on_call)
+            except (Exception, SystemExit) as error:  # the made-up object could not be built, so there is nothing to test
+                return Outcome("unbuilt", error=type(error).__name__, shown=f"{type(error).__name__}: {error}")
+            self.guard.on, self.guard.hit = True, None
+            try:
+                self.lines.start()
                 result = call()
                 text = describe(result)  # generators and coroutines do their work here
-                sys.settrace(previous)
-                outcome = Outcome("return", text, describe(result, exact=True) if text[:9] != "iterator[" else text)
-                if target.kind != "class" and result is None:
-                    outcome.shown = "None"
+                self.lines.stop()
+                shown = describe(result, exact=True) if exact and not text.startswith("iterator[") else text
+                outcome = Outcome("return", text, shown)
+            except (Exception, SystemExit) as error:
+                self.lines.stop()
+                name, message = type(error).__name__, str(error)
+                outcome = Outcome("raise", describe(error), f"{name}: {message}" if message else name, name)
+            if before:
+                after = self._after(values, before)
         except (OutsideWorld, TooSlow) as stop:
             outcome = Outcome("slow" if isinstance(stop, TooSlow) else "refused", shown=str(stop))
-        except (Exception, SystemExit) as error:
-            sys.settrace(previous)
-            text = describe(error)
-            message = str(error)
-            name = type(error).__name__
-            outcome = Outcome("raise", text, f"{name}: {message}" if message else name, name)
         finally:
-            sys.settrace(previous)
-            self.guard.on = False
             self._disarm()
+            self.lines.stop()
+            sys.stdout, sys.stderr = real_out, real_err
+            self.guard.on = False
         if self.guard.hit and outcome.kind != "slow":
             outcome = Outcome("refused", shown=self.guard.hit)
         if outcome.kind in ("return", "raise"):
             outcome.printed = printed.getvalue()[:2000]
-            outcome.after = self._after(values, before)
-        outcome.lines = frozenset(lines)
+            outcome.after = after
+        outcome.lines = frozenset(self.lines.seen)
         return outcome
+
+    def attempt(self, source, target, batch):
+        """Run some calls on edited source code. None if that code does not even load."""
+        module = types.ModuleType(self.module.__name__)
+        for name in ("__file__", "__package__", "__path__", "__spec__"):
+            if hasattr(self.module, name):
+                setattr(module, name, getattr(self.module, name))
+        self.guard.on = True
+        try:
+            exec(compile(source, "<edited>", "exec"), module.__dict__)
+        except (Exception, SystemExit, OutsideWorld):
+            return None
+        finally:
+            self.guard.on = False
+        edited = Runner(module, "<edited>", self.guard, self.lines)
+        return [edited.run(target, inputs) for inputs in batch]
 
     def _disarm(self):
         while self.can_alarm:
@@ -126,17 +180,14 @@ class Runner:
             except TooSlow:  # it went off at the last moment
                 pass
 
-    def _after(self, values, before):
+    @staticmethod
+    def _after(values, before):
         """What the call did to its arguments."""
         try:
-            if self.can_alarm:
-                signal.setitimer(signal.ITIMER_REAL, MAX_SECONDS, 0.1)
             after = {k: describe(values[k]) for k in before}
-            return ", ".join(f"{k} = {v}" for k, v in after.items() if v != before[k])
-        except (Exception, TooSlow):  # the call left an object that cannot be written down
+        except Exception:  # the call left an object that cannot be written down
             return ""
-        finally:
-            self._disarm()
+        return ", ".join(f"{k} = {v}" for k, v in after.items() if v != before[k])
 
     def _callable(self, target, values):
         owner, _, last = target.name.rpartition(".")

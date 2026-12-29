@@ -52,7 +52,7 @@ class Pool:
             elif type(value) is str and len(value) < 200:
                 strings += [value, value.lower(), value.upper()]
                 strings += [w for w in re.split(r"[^\w]+", value) if w][:12]
-                strings += [c for c in set(value) if not c.isalnum()]
+                strings += [c for c in sorted(set(value)) if not c.isalnum()]
         self.ints = _unique(ints)
         self.floats = _unique(floats + [float(i) for i in ints])
         self.strings = _unique(s for s in strings if s)
@@ -278,7 +278,7 @@ class Guesser:
         if kind is bytes:
             return self.nudge(value.decode("latin-1"), depth).encode("utf-8")
         if kind in (list, tuple, set):
-            items = list(value)
+            items = sorted(value, key=repr) if kind is set else list(value)
             if items and rng.random() < 0.6:
                 at = rng.randrange(len(items))
                 items[at] = self.nudge(items[at], depth + 1)
@@ -329,7 +329,7 @@ def smaller(value):
                 for less in smaller(value[i]):
                     yield value[:i] + kind([less]) + value[i + 1:]
     elif kind is set and value:
-        for item in value:
+        for item in sorted(value, key=repr):
             yield value - {item}
     elif kind is dict:
         for key in value:

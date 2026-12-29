@@ -13,19 +13,22 @@ shop/cart.py
       price(-0.1)
         used to return 0
         now     returns -0.1
+        because `total * (1 - discount)` was `max(total, 0)` (probably)
       price(0.0, 'SAVE10')
         used to return 0
         now     returns -10.0
+        because `total * (1 - discount)` was `max(total, 0)` (probably)
       price(0.0, 'save10')
         used to return 0.0
         now     returns -10.0
-  = initials  no difference found in 4,035 tries
+        because `code.upper()` was `code`
+  = initials  no difference found in 6,027 tries
   ? save  not tested: it would touch the outside world (writing a file)
 
 1 of 3 changed functions behaves differently, no difference found in 1, 1 could not be tested.
 ```
 
-It takes every Python function you changed, runs the old and the new version on the same inputs, and shows the smallest input on which they stop agreeing. You do not write any tests for it. It is meant for reviewing code you did not write yourself, which today is often code from an AI assistant.
+It takes every Python function you changed, runs the old and the new version on the same inputs, and shows the smallest input on which they stop agreeing, and the edit that caused it. You do not write any tests for it. It is meant for reviewing code you did not write yourself, which today is often code from an AI assistant.
 
 ![The web page: two versions of a function side by side, and below them the calls that now give a different result](docs/demo.png)
 
@@ -71,25 +74,36 @@ jobs:
 4. **Compare.** Return values, errors, printed text and changes to the arguments all count. Every difference is run again, and results that vary from run to run are left out.
 5. **Boil down.** Each difference is shrunk to the simplest input that still takes the same route through the code.
 
+6. **Find the reason.** Each edit is undone on its own and the example is run again. If the old result comes back and other results stay as they were, that edit is named. If a few others move too, it says "probably". If no single edit explains it, it gives no reason.
+
 While your code runs on made-up inputs, writing files, starting programs and opening connections are refused. This prevents accidents. It is not a sandbox, so do not run it on code you would not run yourself.
 
 ## How well it works
 
-I measured it on functions from Python's standard library, which has few type hints, so inputs mostly have to be guessed. The search was tuned on 5 modules. The numbers are from 12 others, run once, with one second of search per function.
+I measured it on functions from Python's standard library, which has few type hints, so inputs mostly have to be guessed. The search was tuned on 5 modules. The numbers are from 12 others, which were only used to measure each version, with at most one second of search per function.
 
 | Breaking one small thing in a function (163 times) | |
 |---|---|
-| Shown, with an example | 80 (49%) |
-| Said it could not test the change | 72 (44%) |
-| Said "no difference found" | 11 (7%) |
+| Shown, with an example | 82 (50%) |
+| Said it could not test the change | 71 (44%) |
+| Said "no difference found" | 10 (6%) |
 
 | Renaming local variables, which changes nothing (38 times) | |
 |---|---|
 | False alarms | 0 |
 
-So a difference it shows is real, and it usually says so when it could not reach the change. It still misses a lot. Some of the 11 may be breaks that change nothing visible. I have not measured it on real pull requests yet.
+So a difference it shows is real, and it usually says so when it could not reach the change. It still misses a lot. Some of the 10 may be breaks that change nothing visible. I have not measured it on real pull requests yet.
 
 Every case is in [`results/held_out.json`](results/held_out.json). To repeat it: `python tools/measure.py --held-out`.
+
+## Speed
+
+| On a 4-core machine | First version | Now |
+|---|---|---|
+| 3 changed functions | 1.7 s | 0.6 s |
+| 22 changed functions | 12.0 s | 4.1 s |
+
+It now tries up to half as many inputs again and also looks for reasons. The time went into following every line of Python. On Python 3.12 and newer it uses `sys.monitoring`, which only reports lines of the file being tested. Both versions also run at the same time, and their processes are reused.
 
 ## Limits
 
@@ -110,6 +124,7 @@ Every case is in [`results/held_out.json`](results/held_out.json). To repeat it:
 | `source.py` | Finds the changed functions |
 | `guess.py` | Makes inputs, changes them and simplifies them |
 | `explore.py` | Runs the search and picks the examples |
+| `blame.py` | Finds the edit behind each difference |
 | `runner.py`, `guard.py` | Run one call, with limits, and refuse side effects |
 | `worker.py`, `project.py` | Handle processes and git |
 | `record.py` | Records real inputs from your tests |

@@ -8,6 +8,7 @@ import pathlib
 import subprocess
 import tarfile
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -102,18 +103,26 @@ def run(folder=".", spec=None, only=None, tests=None, seconds=3.0, python=None, 
             called = f"{change.name}.__init__" if change.old.kind == "class" else change.name
             real = recorded.get((os.path.realpath(new_root / path), called), [])
             say(f"Comparing {change.name}")
-            workers = [_worker(r, path, python) for r in (old_root, new_root)]
+            with lock:
+                workers = idle[path].pop() if idle.get(path) else None
+            workers = workers or [_worker(r, path, python) for r in (old_root, new_root)]
             try:
                 return explore(change, old, new, *workers, recorded=real, seconds=seconds)
             except ImportError as error:
                 return Result(change.name, change.why, "untested", note=f"the file could not be imported ({error})")
             finally:
-                for worker in workers:
-                    worker.close()
+                with lock:
+                    idle.setdefault(path, []).append(workers)
 
-        with ThreadPoolExecutor(max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:
-            for job, result in zip(jobs, pool.map(work, jobs)):
-                job[0].results.append(result)
+        # Starting Python and importing the code takes longer than many searches, so pairs of processes are reused.
+        idle, lock = {}, threading.Lock()
+        try:
+            with ThreadPoolExecutor(max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:
+                for job, result in zip(jobs, pool.map(work, jobs)):
+                    job[0].results.append(result)
+        finally:
+            for worker in (w for pairs in idle.values() for pair in pairs for w in pair):
+                worker.close()
     report.files = [f for f in report.files if f.results or f.added or f.removed or f.note]
     return report
 

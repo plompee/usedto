@@ -7,11 +7,15 @@ import random
 import time
 from dataclasses import dataclass, field
 
+from .blame import blame
 from .guess import Guesser, Pool, smaller
 from .source import Change, Module
 from .values import Make, show
 
 BATCH = 40  # at most; slow code gets smaller batches, so the time limit holds
+QUIET = 2000  # once a difference is known, stop after this many inputs in a row that did nothing new
+HOPELESS = 3000  # give up after this many inputs if none of them could be used
+WITNESSES = 30  # inputs with equal results, kept to check explanations
 UNSUPPORTED = ("TypeError", "AttributeError", "NameError", "RecursionError")
 
 
@@ -22,6 +26,7 @@ class Example:
     call: str
     used_to: str
     now: str
+    why: str = ""  # the edit that caused it, if undoing that one edit brings the old result back
     real: bool = False  # the input came from the project's own tests
     inputs: dict = field(default_factory=dict, repr=False)
 
@@ -38,9 +43,9 @@ class Result:
     note: str = ""
 
 
-def explore(change: Change, old_module: Module, new_module: Module, old, new, recorded=(), seconds=3.0, limit=4000,
+def explore(change: Change, old_module: Module, new_module: Module, old, new, recorded=(), seconds=3.0, limit=6000,
             seed=0) -> Result:
-    """old and new each have run_many(target, inputs), which returns one Outcome per input."""
+    """old and new each have send(target, inputs), and receive(), which returns one Outcome per input."""
     rng = random.Random(seed)
     function = change.old
     guesser = Guesser(old_module, _pool(change, old_module, new_module), rng)
@@ -61,21 +66,31 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
                 inputs[p.name] = guesser.make(kinds[p.name])
         return inputs
 
-    def compare(batch):
-        olds, news = old.run_many(change.old.target, batch), new.run_many(change.new.target, batch)
-        return list(zip(batch, olds, news))
+    def compare(batch, exact=False):
+        # Both versions get the inputs before either is asked for its answers, so they work side by side.
+        old.send(change.old.target, batch, exact)
+        new.send(change.new.target, batch, exact)
+        return list(zip(batch, old.receive(), new.receive()))
+
+    def explain(inputs, wanted):
+        def attempt(source):
+            return new.attempt(source, change.old.target, [inputs, *(i for i, _ in agreed)])
+
+        return blame(change, old_module, new_module, [wanted, *(o for _, o in agreed)], attempt)
 
     real = [dict(r) for r in recorded]
     real_ids = {id(r) for r in real}
-    corpus, known, groups = [], set(), {}
+    corpus, known, groups, agreed = [], set(), {}, []
     lines_old, lines_new = set(), set()
     usable = refused = slow = rejected = 0
     refusal = built_error = ""
     queue = real + [fresh() for _ in range(BATCH * 2)]
     ends = time.monotonic() + seconds
-    size = 5
+    size, quiet = 5, 0
 
     while result.tried < limit and time.monotonic() < ends:
+        if quiet >= QUIET and groups or not usable and result.tried >= HOPELESS:
+            break
         batch, queue = queue[:size], queue[size:]
         while len(batch) < size:
             if corpus and rng.random() < 0.6:
@@ -90,6 +105,7 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
         size = min(BATCH, size * 2) if time.monotonic() - started < seconds / 20 else max(1, size // 2)
         for inputs, a, b in compared:
             result.tried += 1
+            quiet += 1
             if "unbuilt" in (a.kind, b.kind):
                 rejected += 1
                 built_error = a.shown or b.shown
@@ -114,7 +130,11 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
             if path not in known:
                 known.add(path)
                 corpus.append(inputs)
-            if not a.same_as(b):
+                quiet = 0
+            if a.same_as(b):
+                if len(agreed) < WITNESSES and a.kind == "return":
+                    agreed.append((inputs, a))
+            else:
                 key = _key(a, b)
                 best = groups.get(key)
                 if best is None or (not is_real, _cost(inputs)) < (not best[1], _cost(best[0])):
@@ -123,7 +143,7 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
             break
 
     result.reached = len(lines_old & change.old_lines) + len(lines_new & change.new_lines)
-    _examples(result, groups, change, compare, time.monotonic() + seconds)
+    _examples(result, groups, change, compare, time.monotonic() + seconds, explain)
     missed = result.changed_lines and not result.reached
     if not result.examples and (usable == 0 or missed):
         result.status = "untested"
@@ -136,7 +156,7 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
     return result
 
 
-def _examples(result, groups, change, compare, ends):
+def _examples(result, groups, change, compare, ends, explain):
     found = []
     ranked = sorted(groups.items(), key=lambda g: (_rank(g[0]), _cost(g[1][0])))
     for key, (inputs, is_real) in ranked[:12]:
@@ -153,9 +173,9 @@ def _examples(result, groups, change, compare, ends):
             result.note = "some results differ from run to run, so they were left out"
             continue
         inputs = _boil_down(inputs, still, change, ends)
-        _, a, b = compare([inputs])[0]
+        _, a, b = compare([inputs], exact=True)[0]
         used_to, now = _tell(a, b)
-        found.append((Example(_call(change, inputs), used_to, now, is_real, inputs), key[:2]))
+        found.append((Example(_call(change, inputs), used_to, now, "", is_real, inputs), key[:2], a))
 
     # Without type hints the inputs are guesses, and a wrong guess often ends in one of these errors.
     if any(p.annotation is None for p in change.old.params):
@@ -163,14 +183,19 @@ def _examples(result, groups, change, compare, ends):
         found = sensible or found
 
     seen = set()
-    for example, labels in found:
+    olds = {}
+    for example, labels, a in found:
         mark = (labels, example.used_to, example.now)
         if mark not in seen and example.call not in {e.call for e in result.examples}:
             seen.add(mark)
             result.examples.append(example)
+            olds[example.call] = a
     if result.examples:
         result.status = "changed"
         result.examples = result.examples[:5]
+        for example in result.examples:
+            if time.monotonic() < ends + 1:
+                example.why = explain(example.inputs, olds[example.call])
 
 
 def _boil_down(inputs, still, change, ends):
@@ -181,7 +206,8 @@ def _boil_down(inputs, still, change, ends):
         for name, value in inputs.items():
             candidates += [{**inputs, name: less} for less in smaller(value)]
         cost = _cost(inputs)
-        candidates = sorted((c for c in candidates if _cost(c) < cost), key=_cost)[:160]
+        priced = [(_cost(c), i, c) for i, c in enumerate(candidates)]
+        candidates = [c for price, _, c in sorted(priced, key=lambda p: p[:2]) if price < cost][:160]
         better = None
         for i in range(0, len(candidates), 20):
             if time.monotonic() > ends:

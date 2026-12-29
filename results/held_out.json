@@ -17,19 +17,19 @@
   ],
   "seconds_per_function": 1.0,
   "breaks": 163,
-  "shown": 80,
-  "no_difference_found": 11,
-  "untested": 72,
+  "shown": 82,
+  "no_difference_found": 10,
+  "untested": 71,
   "renames": 38,
   "false_alarms": 0,
-  "median_seconds": 1.06
+  "median_seconds": 0.5
  },
  "rows": [
   {
    "function": "posixpath.dirname",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.0,
+   "seconds": 0.32,
    "note": "no usable input found",
    "example": ""
   },
@@ -37,7 +37,7 @@
    "function": "posixpath.realpath",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.06,
+   "seconds": 0.44,
    "note": "",
    "example": "realpath('0') | return '/project/0' | returns '/project0'"
   },
@@ -45,15 +45,15 @@
    "function": "posixpath.commonpath",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.07,
+   "seconds": 0.31,
    "note": "",
-   "example": "commonpath(',') | return ',' | raises IndexError: tuple index out of range"
+   "example": "commonpath(' ') | return ' ' | raises IndexError: tuple index out of range"
   },
   {
    "function": "posixpath.relpath",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.07,
+   "seconds": 0.31,
    "note": "",
    "example": "relpath('a') | return 'a' | raises TypeError: can only concatenate list (not \"int\") to list"
   },
@@ -61,7 +61,7 @@
    "function": "posixpath.relpath",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.06,
+   "seconds": 0.28,
    "note": "",
    "example": "relpath('a') | return 'a' | raises TypeError: Can't mix strings and bytes in path components"
   },
@@ -69,7 +69,7 @@
    "function": "posixpath.split",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.01,
+   "seconds": 0.31,
    "note": "no usable input found",
    "example": ""
   },
@@ -77,7 +77,7 @@
    "function": "posixpath.expanduser",
    "kind": "compare",
    "status": "same",
-   "seconds": 1.07,
+   "seconds": 0.4,
    "note": "",
    "example": ""
   },
@@ -85,7 +85,7 @@
    "function": "posixpath.dirname",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.01,
+   "seconds": 0.33,
    "note": "no usable input found",
    "example": ""
   },
@@ -93,7 +93,7 @@
    "function": "posixpath.abspath",
    "kind": "condition",
    "status": "untested",
-   "seconds": 0.96,
+   "seconds": 0.37,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -101,7 +101,7 @@
    "function": "posixpath.expandvars",
    "kind": "compare",
    "status": "same",
-   "seconds": 0.97,
+   "seconds": 0.38,
    "note": "",
    "example": ""
   },
@@ -109,7 +109,7 @@
    "function": "posixpath.expandvars",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.45,
+   "seconds": 0.33,
    "note": "",
    "example": "expandvars('$l') | return '$l' | returns 'l'"
   },
@@ -117,7 +117,7 @@
    "function": "posixpath.realpath",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.2,
+   "seconds": 0.66,
    "note": "",
    "example": "realpath('..') | return '/' | returns '/'"
   },
@@ -125,7 +125,7 @@
    "function": "posixpath.expandvars",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.01,
+   "seconds": 0.35,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -133,7 +133,7 @@
    "function": "posixpath.relpath",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.04,
+   "seconds": 0.26,
    "note": "",
    "example": "relpath('a') | return 'a' | returns '.'"
   },
@@ -141,7 +141,7 @@
    "function": "posixpath.basename",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 1.05,
+   "seconds": 0.36,
    "note": "no usable input found",
    "example": ""
   },
@@ -149,7 +149,7 @@
    "function": "posixpath.commonpath",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.04,
+   "seconds": 0.59,
    "note": "",
    "example": ""
   },
@@ -157,7 +157,7 @@
    "function": "posixpath.ismount",
    "kind": "renamed",
    "status": "same",
-   "seconds": 0.97,
+   "seconds": 0.33,
    "note": "",
    "example": ""
   },
@@ -165,7 +165,7 @@
    "function": "ntpath._get_bothseps",
    "kind": "condition",
    "status": "changed",
-   "seconds": 0.96,
+   "seconds": 0.2,
    "note": "",
    "example": "_get_bothseps('') | return '\\\\/' | returns b'\\\\/'"
   },
@@ -173,7 +173,7 @@
    "function": "ntpath.relpath",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.19,
+   "seconds": 0.9,
    "note": "",
    "example": "relpath(' ') | return ' ' | raises TypeError: expected str, bytes or os.PathLike object, not NoneType"
   },
@@ -181,7 +181,7 @@
    "function": "ntpath.expanduser",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.48,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -189,7 +189,7 @@
    "function": "ntpath.expanduser",
    "kind": "condition",
    "status": "same",
-   "seconds": 1.04,
+   "seconds": 0.52,
    "note": "",
    "example": ""
   },
@@ -197,7 +197,7 @@
    "function": "ntpath.join",
    "kind": "compare",
    "status": "changed",
-   "seconds": 0.42,
+   "seconds": 0.29,
    "note": "",
    "example": "join('', '::') | return '::' | returns ''"
   },
@@ -205,7 +205,7 @@
    "function": "ntpath.expandvars",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.05,
+   "seconds": 0.55,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -213,7 +213,7 @@
    "function": "ntpath.join",
    "kind": "condition",
    "status": "changed",
-   "seconds": 0.51,
+   "seconds": 0.29,
    "note": "",
    "example": "join('A', '') | return 'A\\\\' | raises TypeError: a bytes-like object is required, not 'str'"
   },
@@ -221,15 +221,15 @@
    "function": "ntpath.isabs",
    "kind": "number",
    "status": "changed",
-   "seconds": 0.97,
+   "seconds": 0.17,
    "note": "",
-   "example": "isabs('0:\\\\') | return True | returns False"
+   "example": "isabs('a:\\\\') | return True | returns False"
   },
   {
    "function": "ntpath.isabs",
    "kind": "number",
    "status": "same",
-   "seconds": 0.97,
+   "seconds": 0.54,
    "note": "",
    "example": ""
   },
@@ -237,31 +237,31 @@
    "function": "ntpath.commonpath",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.09,
+   "seconds": 0.84,
    "note": "",
-   "example": "commonpath('-') | return '-' | raises TypeError: unsupported operand type(s) for -: 'str' and 'str'"
+   "example": "commonpath(' ') | return ' ' | raises TypeError: unsupported operand type(s) for -: 'str' and 'str'"
   },
   {
    "function": "ntpath.normcase",
    "kind": "condition",
    "status": "untested",
-   "seconds": 0.97,
+   "seconds": 0.31,
    "note": "no input reached the changed lines",
    "example": ""
   },
   {
    "function": "ntpath.expandvars",
    "kind": "compare",
-   "status": "changed",
-   "seconds": 1.39,
+   "status": "same",
+   "seconds": 0.45,
    "note": "",
-   "example": "expandvars('$$') | return '$' | returns '$$'"
+   "example": ""
   },
   {
    "function": "ntpath._isreservedname",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.03,
+   "seconds": 0.29,
    "note": "",
    "example": "_isreservedname('$ ') | return True | returns False"
   },
@@ -269,7 +269,7 @@
    "function": "ntpath.expandvars",
    "kind": "number",
    "status": "changed",
-   "seconds": 2.08,
+   "seconds": 0.69,
    "note": "",
    "example": "expandvars('${') | return '${' | returns ''"
   },
@@ -277,7 +277,7 @@
    "function": "ntpath.expanduser",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.09,
+   "seconds": 0.49,
    "note": "",
    "example": ""
   },
@@ -285,7 +285,7 @@
    "function": "ntpath.commonpath",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.11,
+   "seconds": 0.84,
    "note": "",
    "example": ""
   },
@@ -293,7 +293,7 @@
    "function": "ntpath.join",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.05,
+   "seconds": 0.76,
    "note": "",
    "example": ""
   },
@@ -301,7 +301,7 @@
    "function": "calendar.Calendar.itermonthdays3",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.27,
+   "seconds": 1.41,
    "note": "",
    "example": "Calendar().itermonthdays3(0, 1) | return iterator[(-1, 12, 27), (-1, 12, 28), (-1, 12, 29), (-1, 12, 30), (-1, 12, 31), (0, 1, 1), (0, 1, 2), (0, 1, 3), ( | returns iterator[(-1, 12, 25), (-1, 12, 26), (-1, 12, 27), (-1, 12, 28), (-1, 12, 29), (0, 1, 1), (0, 1, 2), (0, 1, 3), "
   },
@@ -309,7 +309,7 @@
    "function": "calendar._prevmonth",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.13,
+   "seconds": 0.25,
    "note": "",
    "example": "_prevmonth(0, 1) | return (-1, 12) | returns (0, 0)"
   },
@@ -317,7 +317,7 @@
    "function": "calendar.TextCalendar.formatyear",
    "kind": "operator",
    "status": "changed",
-   "seconds": 3.13,
+   "seconds": 3.84,
    "note": "",
    "example": "TextCalendar().formatyear(1, 9) | return '                                                                                                             1\\n | returns '                                                                                                             1\\"
   },
@@ -325,7 +325,7 @@
    "function": "calendar._monthlen",
    "kind": "compare",
    "status": "changed",
-   "seconds": 0.96,
+   "seconds": 0.25,
    "note": "",
    "example": "_monthlen(0, 0) | return 0 | returns 1"
   },
@@ -333,15 +333,15 @@
    "function": "calendar.HTMLCalendar.formatyear",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.59,
+   "seconds": 1.67,
    "note": "",
-   "example": "HTMLCalendar().formatyear(1, 13) | return '<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"year\">\\n<tr><th colspan=\"13\" class=\"year\">1</th></tr><t | raises IllegalMonthError: bad month number 13; must be 1-12"
+   "example": "HTMLCalendar().formatyear(1, 7) | return '<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"year\">\\n<tr><th colspan=\"7\" class=\"year\">1</th></tr><tr | raises IllegalMonthError: bad month number 13; must be 1-12"
   },
   {
    "function": "calendar.Calendar.yeardatescalendar",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.2,
+   "seconds": 1.25,
    "note": "",
    "example": "Calendar().yeardatescalendar(1) | return [[[[datetime.date(1, 1, 1), datetime.date(1, 1, 2), datetime.date(1, 1, 3), datetime.date(1, 1, 4), datetime.date | returns [[[[datetime.date(1, 1, 1), datetime.date(1, 1, 2), datetime.date(1, 1, 3), datetime.date(1, 1, 4), datetime.dat"
   },
@@ -349,7 +349,7 @@
    "function": "calendar.main",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.09,
+   "seconds": 1.16,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -357,7 +357,7 @@
    "function": "calendar.Calendar.iterweekdays",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.08,
+   "seconds": 0.35,
    "note": "",
    "example": "Calendar().iterweekdays() | return iterator[0, 1, 2, 3, 4, 5, 6] | returns iterator[]"
   },
@@ -365,7 +365,7 @@
    "function": "calendar.main",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.2,
+   "seconds": 1.25,
    "note": "",
    "example": "main([0]) | return None | raises TypeError: TextCalendar.formatmonth() got an unexpected keyword argument 'c'"
   },
@@ -373,7 +373,7 @@
    "function": "calendar.__getattr__",
    "kind": "number",
    "status": "changed",
-   "seconds": 0.91,
+   "seconds": 0.23,
    "note": "",
    "example": "__getattr__('February') | return 2 | returns 3"
   },
@@ -381,7 +381,7 @@
    "function": "calendar.Calendar.monthdatescalendar",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.32,
+   "seconds": 1.39,
    "note": "",
    "example": "Calendar().monthdatescalendar(1, 1) | return [[datetime.date(1, 1, 1), datetime.date(1, 1, 2), datetime.date(1, 1, 3), datetime.date(1, 1, 4), datetime.date(1 | returns [[datetime.date(1, 1, 1), datetime.date(1, 1, 2), datetime.date(1, 1, 3), datetime.date(1, 1, 4), datetime.date("
   },
@@ -389,7 +389,7 @@
    "function": "calendar.timegm",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.19,
+   "seconds": 0.41,
    "note": "",
    "example": "timegm([1, 1, 0, 0, 0, 0]) | return -62135683200 | returns 62135683200"
   },
@@ -397,7 +397,7 @@
    "function": "calendar.main",
    "kind": "compare",
    "status": "same",
-   "seconds": 1.09,
+   "seconds": 1.15,
    "note": "",
    "example": ""
   },
@@ -405,15 +405,15 @@
    "function": "calendar.TextCalendar.formatmonth",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.35,
+   "seconds": 1.3,
    "note": "",
-   "example": "TextCalendar().formatmonth(1, 1) | return '     January 1\\nMo Tu We Th Fr Sa Su\\n 1  2  3  4  5  6  7\\n 8  9 10 11 12 13 14\\n15 16 17 18 19 20 21\\n22 23 24 | returns 'January 1\\nMo Tu We Th Fr Sa Su\\n 1  2  3  4  5  6  7\\n 8  9 10 11 12 13 14\\n15 16 17 18 19 20 21\\n22 23 24 25 "
+   "example": "TextCalendar().formatmonth(False, 1) | return '   January False\\nMo Tu We Th Fr Sa Su\\n                1  2\\n 3  4  5  6  7  8  9\\n10 11 12 13 14 15 16\\n17 18  | returns 'January False\\nMo Tu We Th Fr Sa Su\\n                1  2\\n 3  4  5  6  7  8  9\\n10 11 12 13 14 15 16\\n17 18 19"
   },
   {
    "function": "calendar.monthrange",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.09,
+   "seconds": 0.59,
    "note": "",
    "example": ""
   },
@@ -421,7 +421,7 @@
    "function": "calendar.HTMLCalendar.formatweek",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.09,
+   "seconds": 0.93,
    "note": "",
    "example": ""
   },
@@ -429,7 +429,7 @@
    "function": "calendar.HTMLCalendar.formatyearpage",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.18,
+   "seconds": 1.2,
    "note": "",
    "example": ""
   },
@@ -437,7 +437,7 @@
    "function": "calendar.Calendar.itermonthdates",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.12,
+   "seconds": 1.16,
    "note": "",
    "example": ""
   },
@@ -445,7 +445,7 @@
    "function": "heapq.nlargest",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.67,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -453,7 +453,7 @@
    "function": "heapq.merge",
    "kind": "condition",
    "status": "changed",
-   "seconds": 2.07,
+   "seconds": 1.43,
    "note": "",
    "example": "merge('X', key='O') | return iterator['O', 'X'] | returns iterator['X', 'O']"
   },
@@ -461,7 +461,7 @@
    "function": "heapq.nlargest",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.06,
+   "seconds": 0.29,
    "note": "",
    "example": "nlargest(2, 'aa') | return ['a', 'a'] | returns ['a']"
   },
@@ -469,7 +469,7 @@
    "function": "heapq.nlargest",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.05,
+   "seconds": 0.62,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -477,7 +477,7 @@
    "function": "heapq.nsmallest",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.05,
+   "seconds": 0.28,
    "note": "",
    "example": "nsmallest(0, [0.0], '') | return [] | raises IndexError: list index out of range"
   },
@@ -485,15 +485,15 @@
    "function": "heapq.merge",
    "kind": "number",
    "status": "changed",
-   "seconds": 2.06,
+   "seconds": 0.97,
    "note": "",
-   "example": "merge([0]) | return iterator[0] | raises IndexError: list index out of range"
+   "example": "merge('A') | return iterator['A'] | raises IndexError: list index out of range"
   },
   {
    "function": "heapq.nlargest",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.05,
+   "seconds": 0.26,
    "note": "",
    "example": "nlargest(0, [0.0], '') | return [] | raises TypeError: 'str' object is not callable"
   },
@@ -501,15 +501,15 @@
    "function": "heapq.nlargest",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.07,
+   "seconds": 0.29,
    "note": "",
-   "example": "nlargest(2, '3.5') | return ['5', '3'] | raises TypeError: 'NoneType' object is not callable"
+   "example": "nlargest(2, 'llo') | return ['o', 'l'] | raises TypeError: 'NoneType' object is not callable"
   },
   {
    "function": "heapq._siftdown_max",
    "kind": "operator",
    "status": "changed",
-   "seconds": 2.22,
+   "seconds": 2.32,
    "note": "",
    "example": "_siftdown_max([0, 1], 0.0, 1) | leave heap = [1, 0] | leaves its arguments alone"
   },
@@ -517,7 +517,7 @@
    "function": "heapq._siftup_max",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.85,
+   "seconds": 1.62,
    "note": "",
    "example": "_siftup_max([1, 0], -1) | leave its arguments alone | leaves heap = [0, 1]"
   },
@@ -525,7 +525,7 @@
    "function": "heapq._siftup_max",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.63,
+   "seconds": 1.33,
    "note": "",
    "example": "_siftup_max([1, 1, 2, 0], 0) | leave heap = [2, 1, 1, 0] | leaves its arguments alone"
   },
@@ -533,7 +533,7 @@
    "function": "heapq.nsmallest",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.05,
+   "seconds": 0.29,
    "note": "",
    "example": "nsmallest(1, []) | return [] | returns [<object object>]"
   },
@@ -541,15 +541,15 @@
    "function": "heapq.nsmallest",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.07,
+   "seconds": 0.31,
    "note": "",
-   "example": "nsmallest(2, 'ime') | return ['e', 'i'] | raises TypeError: 'NoneType' object is not callable"
+   "example": "nsmallest(3, '  a ') | return [' ', ' ', ' '] | raises TypeError: 'NoneType' object is not callable"
   },
   {
    "function": "heapq.nlargest",
    "kind": "number",
    "status": "same",
-   "seconds": 1.05,
+   "seconds": 0.62,
    "note": "",
    "example": ""
   },
@@ -557,7 +557,7 @@
    "function": "heapq.merge",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.05,
+   "seconds": 1.03,
    "note": "",
    "example": ""
   },
@@ -565,7 +565,7 @@
    "function": "heapq._siftup_max",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.07,
+   "seconds": 1.04,
    "note": "",
    "example": ""
   },
@@ -573,7 +573,7 @@
    "function": "heapq.nlargest",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.06,
+   "seconds": 0.62,
    "note": "",
    "example": ""
   },
@@ -581,7 +581,7 @@
    "function": "heapq._siftdown",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.06,
+   "seconds": 0.75,
    "note": "",
    "example": ""
   },
@@ -589,7 +589,7 @@
    "function": "heapq._siftup",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.04,
+   "seconds": 1.08,
    "note": "",
    "example": ""
   },
@@ -597,7 +597,7 @@
    "function": "heapq.nsmallest",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.05,
+   "seconds": 0.6,
    "note": "",
    "example": ""
   },
@@ -605,7 +605,7 @@
    "function": "heapq._siftdown_max",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.05,
+   "seconds": 0.71,
    "note": "",
    "example": ""
   },
@@ -613,7 +613,7 @@
    "function": "html._replace_charref",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -621,7 +621,7 @@
    "function": "html._replace_charref",
    "kind": "operator",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -629,7 +629,7 @@
    "function": "html._replace_charref",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -637,7 +637,7 @@
    "function": "html._replace_charref",
    "kind": "compare",
    "status": "untested",
-   "seconds": 0.94,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -645,7 +645,7 @@
    "function": "html._replace_charref",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -653,7 +653,7 @@
    "function": "html._replace_charref",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.94,
+   "seconds": 0.26,
    "note": "no usable input found",
    "example": ""
   },
@@ -661,7 +661,7 @@
    "function": "html._replace_charref",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.97,
+   "seconds": 0.27,
    "note": "no usable input found",
    "example": ""
   },
@@ -669,7 +669,7 @@
    "function": "html._replace_charref",
    "kind": "operator",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -677,23 +677,23 @@
    "function": "html._replace_charref",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
   {
    "function": "html.unescape",
    "kind": "condition",
-   "status": "same",
-   "seconds": 0.89,
+   "status": "changed",
+   "seconds": 0.38,
    "note": "",
-   "example": ""
+   "example": "unescape('&#32') | return ' ' | returns '&#32'"
   },
   {
    "function": "html._replace_charref",
    "kind": "compare",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -701,23 +701,23 @@
    "function": "html._replace_charref",
    "kind": "condition",
    "status": "untested",
-   "seconds": 0.95,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
   {
    "function": "html.unescape",
    "kind": "compare",
-   "status": "same",
-   "seconds": 0.88,
+   "status": "changed",
+   "seconds": 0.38,
    "note": "",
-   "example": ""
+   "example": "unescape('&#32') | return ' ' | returns '&#32'"
   },
   {
    "function": "html._replace_charref",
    "kind": "compare",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -725,7 +725,7 @@
    "function": "html._replace_charref",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 0.93,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -733,7 +733,7 @@
    "function": "base64._85encode",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.08,
+   "seconds": 0.49,
    "note": "no usable input found",
    "example": ""
   },
@@ -741,7 +741,7 @@
    "function": "base64.a85encode",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.89,
+   "seconds": 0.24,
    "note": "no usable input found",
    "example": ""
   },
@@ -749,15 +749,15 @@
    "function": "base64.b85decode",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.08,
+   "seconds": 0.31,
    "note": "",
-   "example": "b85decode('SS') | return b'X' | returns b'\\x01'"
+   "example": "b85decode('bc') | return b't' | returns b'\\x01'"
   },
   {
    "function": "base64.b64decode",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.02,
+   "seconds": 0.31,
    "note": "",
    "example": "b64decode('None', 'be') | return b'6\\x89\\xff' | returns b'6\\x89\\xde'"
   },
@@ -765,7 +765,7 @@
    "function": "base64._85encode",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.07,
+   "seconds": 0.51,
    "note": "no usable input found",
    "example": ""
   },
@@ -773,7 +773,7 @@
    "function": "base64._b32encode",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.07,
+   "seconds": 0.31,
    "note": "no usable input found",
    "example": ""
   },
@@ -781,7 +781,7 @@
    "function": "base64._b32decode",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.05,
+   "seconds": 0.35,
    "note": "no usable input found",
    "example": ""
   },
@@ -789,7 +789,7 @@
    "function": "base64.b85decode",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.04,
+   "seconds": 0.29,
    "note": "",
    "example": "b85decode('A') | return b'' | raises TypeError: 'NoneType' object is not subscriptable"
   },
@@ -797,7 +797,7 @@
    "function": "base64.main",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.05,
+   "seconds": 0.52,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -805,7 +805,7 @@
    "function": "base64.a85decode",
    "kind": "condition",
    "status": "changed",
-   "seconds": 0.38,
+   "seconds": 0.27,
    "note": "",
    "example": "a85decode(' ') | return b'' | returns b'    '"
   },
@@ -813,7 +813,7 @@
    "function": "base64.a85decode",
    "kind": "condition",
    "status": "changed",
-   "seconds": 0.4,
+   "seconds": 0.28,
    "note": "",
    "example": "a85decode(' ') | return b'' | returns b'\\x00\\x00\\x00\\x00'"
   },
@@ -821,7 +821,7 @@
    "function": "base64.a85decode",
    "kind": "operator",
    "status": "changed",
-   "seconds": 0.92,
+   "seconds": 0.32,
    "note": "",
    "example": "a85decode('') | return b'' | raises TypeError: can't concat int to bytes"
   },
@@ -829,7 +829,7 @@
    "function": "base64._85encode",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.08,
+   "seconds": 0.5,
    "note": "no usable input found",
    "example": ""
   },
@@ -837,7 +837,7 @@
    "function": "base64.a85decode",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.07,
+   "seconds": 0.57,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -845,7 +845,7 @@
    "function": "base64.main",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.07,
+   "seconds": 0.53,
    "note": "",
    "example": ""
   },
@@ -853,7 +853,7 @@
    "function": "base64.a85encode",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 0.96,
+   "seconds": 0.25,
    "note": "no usable input found",
    "example": ""
   },
@@ -861,7 +861,7 @@
    "function": "base64._b32encode",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 1.08,
+   "seconds": 0.37,
    "note": "no usable input found",
    "example": ""
   },
@@ -869,7 +869,7 @@
    "function": "base64.a85decode",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.05,
+   "seconds": 0.57,
    "note": "",
    "example": ""
   },
@@ -877,7 +877,7 @@
    "function": "urllib.parse._splittype",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.07,
+   "seconds": 0.26,
    "note": "",
    "example": "_splittype('') | return (None, '') | raises AttributeError: 'NoneType' object has no attribute 'match'"
   },
@@ -885,7 +885,7 @@
    "function": "urllib.parse.urlunsplit",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.58,
+   "seconds": 0.96,
    "note": "",
    "example": "urlunsplit('RSYNC') | return 'R://S/Y?N#C' | raises TypeError: unsupported operand type(s) for -: 'str' and 'str'"
   },
@@ -893,7 +893,7 @@
    "function": "urllib.parse.parse_qsl",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.91,
+   "seconds": 1.16,
    "note": "",
    "example": "parse_qsl('a', True) | return [('a', '')] | returns []"
   },
@@ -901,7 +901,7 @@
    "function": "urllib.parse.to_bytes",
    "kind": "number",
    "status": "same",
-   "seconds": 1.04,
+   "seconds": 0.43,
    "note": "",
    "example": ""
   },
@@ -909,7 +909,7 @@
    "function": "urllib.parse._unquote_impl",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.03,
+   "seconds": 0.43,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -917,7 +917,7 @@
    "function": "urllib.parse._splitport",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.06,
+   "seconds": 0.32,
    "note": "",
    "example": "_splitport('') | return ('', None) | raises AttributeError: 'NoneType' object has no attribute 'fullmatch'"
   },
@@ -925,7 +925,7 @@
    "function": "urllib.parse.unquote",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.12,
+   "seconds": 0.35,
    "note": "",
    "example": "unquote('a', '') | return 'a' | raises LookupError: unknown encoding: "
   },
@@ -933,7 +933,7 @@
    "function": "urllib.parse.quote_from_bytes",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.0,
+   "seconds": 0.33,
    "note": "no usable input found",
    "example": ""
   },
@@ -941,7 +941,7 @@
    "function": "urllib.parse.urljoin",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.01,
+   "seconds": 0.42,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -949,15 +949,15 @@
    "function": "urllib.parse._splitattr",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.11,
+   "seconds": 0.24,
    "note": "",
-   "example": "_splitattr(' ;') | return (' ', ['']) | returns ('', [''])"
+   "example": "_splitattr('1;') | return ('1', ['']) | returns ('', [''])"
   },
   {
    "function": "urllib.parse._coerce_args",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.13,
+   "seconds": 0.36,
    "note": "",
    "example": "_coerce_args(0) | return ('', <_encode_result>) | raises TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'"
   },
@@ -965,7 +965,7 @@
    "function": "urllib.parse.parse_qsl",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.14,
+   "seconds": 0.67,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -973,7 +973,7 @@
    "function": "urllib.parse.urlencode",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.27,
+   "seconds": 1.08,
    "note": "",
    "example": "urlencode({'a,b': [{}]}, True) | return 'a%2Cb=%7B%7D' | raises TypeError: unsupported operand type(s) for -: 'str' and 'str'"
   },
@@ -981,7 +981,7 @@
    "function": "urllib.parse._check_bracketed_host",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.08,
+   "seconds": 0.39,
    "note": "",
    "example": "_check_bracketed_host('va.b') | return None | raises ValueError: 'va.b' does not appear to be an IPv4 or IPv6 address"
   },
@@ -989,7 +989,7 @@
    "function": "urllib.parse._check_bracketed_host",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.03,
+   "seconds": 0.54,
    "note": "",
    "example": ""
   },
@@ -997,7 +997,7 @@
    "function": "urllib.parse._splitnport",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.1,
+   "seconds": 0.5,
    "note": "",
    "example": ""
   },
@@ -1005,7 +1005,7 @@
    "function": "urllib.parse.urlencode",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.14,
+   "seconds": 1.13,
    "note": "",
    "example": ""
   },
@@ -1013,7 +1013,7 @@
    "function": "urllib.parse._check_bracketed_netloc",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.04,
+   "seconds": 0.6,
    "note": "",
    "example": ""
   },
@@ -1021,7 +1021,7 @@
    "function": "difflib.HtmlDiff._convert_flags",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.16,
+   "seconds": 0.86,
    "note": "no usable input found",
    "example": ""
   },
@@ -1029,7 +1029,7 @@
    "function": "difflib.IS_LINE_JUNK",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.06,
+   "seconds": 0.29,
    "note": "",
    "example": "IS_LINE_JUNK('') | return True | returns False"
   },
@@ -1037,15 +1037,15 @@
    "function": "difflib.Differ._plain_replace",
    "kind": "operator",
    "status": "changed",
-   "seconds": 2.0,
+   "seconds": 1.28,
    "note": "",
-   "example": "Differ()._plain_replace([], 75, 76, '', -2, 0) | raise IndexError: list index out of range | raises IndexError: string index out of range"
+   "example": "Differ()._plain_replace([], 99, 100, '', 0, 1) | raise IndexError: list index out of range | raises IndexError: string index out of range"
   },
   {
    "function": "difflib.Differ._fancy_helper",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.23,
+   "seconds": 0.7,
    "note": "",
    "example": "Differ()._fancy_helper({}, 0, True, [], 1.0, True) | raise KeyError: 0 | returns iterator[]"
   },
@@ -1053,7 +1053,7 @@
    "function": "difflib._mdiff",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.2,
+   "seconds": 1.18,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1061,7 +1061,7 @@
    "function": "difflib.SequenceMatcher.quick_ratio",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.23,
+   "seconds": 1.25,
    "note": "",
    "example": "SequenceMatcher(b='t').quick_ratio() | leave self = SequenceMatcher(isjunk=None, a='', b='t', autojunk=True, matching_blocks=None, opcodes=None, fullbcount={'t | leaves self = SequenceMatcher(isjunk=None, a='', b='t', autojunk=True, matching_blocks=None, opcodes=None, fullbcount={'"
   },
@@ -1069,7 +1069,7 @@
    "function": "difflib.Differ._fancy_replace",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.3,
+   "seconds": 1.32,
    "note": "",
    "example": "Differ()._fancy_replace([], 0, 0, [], 0, 0) | raise AssertionError | raises UnboundLocalError: cannot access local variable 'best_i' where it is not associated with a value"
   },
@@ -1077,7 +1077,7 @@
    "function": "difflib.SequenceMatcher.quick_ratio",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.5,
+   "seconds": 1.37,
    "note": "",
    "example": "SequenceMatcher(a='1', b='1').quick_ratio() | return 1.0 | returns 0.0"
   },
@@ -1085,7 +1085,7 @@
    "function": "difflib._calculate_ratio",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.02,
+   "seconds": 0.32,
    "note": "",
    "example": "_calculate_ratio(0.0, 1) | return 0.0 | returns 1.0"
   },
@@ -1093,7 +1093,7 @@
    "function": "difflib.unified_diff",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.43,
+   "seconds": 1.68,
    "note": "",
    "example": "unified_diff([], ['']) | return iterator['--- \\n', '+++ \\n', '@@ -0,0 +1 @@\\n', '+'] | returns iterator['--- \\n', '+++ \\n', '@@ -0,0 +1 @@\\n']"
   },
@@ -1101,31 +1101,31 @@
    "function": "difflib.unified_diff",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.96,
+   "seconds": 1.77,
    "note": "",
-   "example": "unified_diff(['3', ' ', 'm'], [' ', '']) | return iterator['--- \\n', '+++ \\n', '@@ -1,3 +1,2 @@\\n', '-3', '  ', '-m', '+'] | returns iterator['--- \\n', '+++ \\n', '@@ -2,2 +1,2 @@\\n', '-3', '  ', '-m', '+']"
+   "example": "unified_diff(['', ''], ['', 'A', 'd']) | return iterator['--- \\n', '+++ \\n', '@@ -1,2 +1,3 @@\\n', ' ', '-', '+A', '+d'] | returns iterator['--- \\n', '+++ \\n', '@@ -2 +2,2 @@\\n', ' ', '-', '+A', '+d']"
   },
   {
    "function": "difflib._check_types",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.16,
+   "seconds": 0.55,
    "note": "",
    "example": "_check_types([], [], '') | return None | raises TypeError: all arguments must be str, not: ''"
   },
   {
    "function": "difflib._mdiff",
    "kind": "operator",
-   "status": "untested",
-   "seconds": 1.19,
-   "note": "no input reached the changed lines",
-   "example": ""
+   "status": "changed",
+   "seconds": 1.29,
+   "note": "",
+   "example": "_mdiff(['a', 'a', 'a\\nb'], ['ab'], charjunk=0) | return iterator[((1, '\\x00-a\\x01'), ('', '\\n'), True), ((2, '\\x00-a\\x01'), ('', '\\n'), True), ((3, 'a\\x00-\\n\\x01b'), (1, | raises TypeError: unsupported operand type(s) for -: 'str' and 'str'"
   },
   {
    "function": "difflib.context_diff",
    "kind": "operator",
    "status": "changed",
-   "seconds": 2.19,
+   "seconds": 1.27,
    "note": "",
    "example": "context_diff([''], []) | return iterator['*** \\n', '--- \\n', '***************\\n', '*** 1 ****\\n', '- ', '--- 0 ----\\n'] | raises TypeError: unsupported operand type(s) for -: 'str' and 'str'"
   },
@@ -1133,7 +1133,7 @@
    "function": "difflib._format_range_unified",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.09,
+   "seconds": 0.52,
    "note": "",
    "example": ""
   },
@@ -1141,7 +1141,7 @@
    "function": "difflib.Differ._dump",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.16,
+   "seconds": 1.12,
    "note": "",
    "example": ""
   },
@@ -1149,7 +1149,7 @@
    "function": "difflib.get_close_matches",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.16,
+   "seconds": 1.18,
    "note": "",
    "example": ""
   },
@@ -1157,7 +1157,7 @@
    "function": "difflib.HtmlDiff._make_prefix",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.17,
+   "seconds": 0.98,
    "note": "",
    "example": ""
   },
@@ -1165,7 +1165,7 @@
    "function": "difflib.SequenceMatcher.get_matching_blocks",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.15,
+   "seconds": 1.22,
    "note": "",
    "example": ""
   },
@@ -1173,7 +1173,7 @@
    "function": "fractions.Fraction._richcmp",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.1,
+   "seconds": 1.03,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1181,7 +1181,7 @@
    "function": "fractions.Fraction._sub",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.13,
+   "seconds": 0.51,
    "note": "no usable input found",
    "example": ""
   },
@@ -1189,7 +1189,7 @@
    "function": "fractions.Fraction._format_general",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.12,
+   "seconds": 1.1,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1197,7 +1197,7 @@
    "function": "fractions._round_to_exponent",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.21,
+   "seconds": 1.15,
    "note": "",
    "example": "_round_to_exponent(0, -1, -1) | return (False, 1) | returns (False, 0)"
   },
@@ -1205,7 +1205,7 @@
    "function": "fractions.Fraction.__rpow__",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.12,
+   "seconds": 0.43,
    "note": "",
    "example": "Fraction().__rpow__(0) | return 1 | returns Fraction(_numerator=1, _denominator=1)"
   },
@@ -1213,7 +1213,7 @@
    "function": "fractions._round_to_figures",
    "kind": "compare",
    "status": "same",
-   "seconds": 1.33,
+   "seconds": 1.43,
    "note": "",
    "example": ""
   },
@@ -1221,7 +1221,7 @@
    "function": "fractions._round_to_figures",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.36,
+   "seconds": 1.41,
    "note": "",
    "example": "_round_to_figures(1, 1, 0) | return (False, 0, 2) | returns (False, 0, 1)"
   },
@@ -1229,7 +1229,7 @@
    "function": "fractions._hash_algorithm",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.07,
+   "seconds": 0.23,
    "note": "",
    "example": "_hash_algorithm(-1, 1) | return -2 | returns -1"
   },
@@ -1237,7 +1237,7 @@
    "function": "fractions.Fraction._format_float_style",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.08,
+   "seconds": 1.15,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1245,7 +1245,7 @@
    "function": "fractions._hash_algorithm",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.01,
+   "seconds": 0.23,
    "note": "",
    "example": "_hash_algorithm(1, 2) | return 1152921504606846976 | returns 576460752303423488"
   },
@@ -1253,7 +1253,7 @@
    "function": "fractions.Fraction.__eq__",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.11,
+   "seconds": 0.52,
    "note": "",
    "example": "Fraction().__eq__(0.0) | return True | raises AttributeError: 'float' object has no attribute 'numerator'"
   },
@@ -1261,7 +1261,7 @@
    "function": "fractions.Fraction._format_general",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.17,
+   "seconds": 1.11,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1269,7 +1269,7 @@
    "function": "fractions.Fraction._format_general",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.08,
+   "seconds": 1.14,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1277,7 +1277,7 @@
    "function": "fractions.Fraction._format_general",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.17,
+   "seconds": 1.09,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1285,7 +1285,7 @@
    "function": "fractions.Fraction._add",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 1.09,
+   "seconds": 0.48,
    "note": "no usable input found",
    "example": ""
   },
@@ -1293,7 +1293,7 @@
    "function": "ipaddress._BaseNetwork.overlaps",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.19,
+   "seconds": 0.59,
    "note": "no usable input found",
    "example": ""
   },
@@ -1301,7 +1301,7 @@
    "function": "ipaddress._BaseV4._make_netmask",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.12,
+   "seconds": 0.45,
    "note": "no usable input found",
    "example": ""
   },
@@ -1309,7 +1309,7 @@
    "function": "ipaddress._BaseNetwork.num_addresses",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.23,
+   "seconds": 0.53,
    "note": "",
    "example": "_BaseNetwork().num_addresses | raise NotImplementedError:                                                                                               | raises NotImplementedError:                                                                                             "
   },
@@ -1317,7 +1317,7 @@
    "function": "ipaddress.IPv4Interface.__lt__",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.18,
+   "seconds": 1.21,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1325,7 +1325,7 @@
    "function": "ipaddress.IPv6Address.is_private",
    "kind": "condition",
    "status": "changed",
-   "seconds": 0.92,
+   "seconds": 0.45,
    "note": "",
    "example": "IPv6Address(address=0).is_private | return True | raises AttributeError: 'NoneType' object has no attribute 'is_private'"
   },
@@ -1333,7 +1333,7 @@
    "function": "ipaddress.IPv6Interface.is_unspecified",
    "kind": "operator",
    "status": "changed",
-   "seconds": 1.19,
+   "seconds": 0.78,
    "note": "",
    "example": "IPv6Interface(address=0).is_unspecified | leave self = IPv6Interface(_ip=0, _scope_id=None, network=IPv6Network(network_address=IPv6Address(_ip=0, _scope_id=None) | leaves its arguments alone"
   },
@@ -1341,7 +1341,7 @@
    "function": "ipaddress.IPv6Address.teredo",
    "kind": "condition",
    "status": "changed",
-   "seconds": 1.22,
+   "seconds": 0.47,
    "note": "",
    "example": "IPv6Address(address=0).teredo | return None | returns (IPv4Address(_ip=0), IPv4Address(_ip=4294967295))"
   },
@@ -1349,15 +1349,15 @@
    "function": "ipaddress._BaseAddress.__format__",
    "kind": "compare",
    "status": "untested",
-   "seconds": 0.5,
-   "note": "no usable input found",
+   "seconds": 0.41,
+   "note": "no usable input found (AttributeError: '_BaseAddress' object has no attribute '_string_from_ip_int')",
    "example": ""
   },
   {
    "function": "ipaddress.summarize_address_range",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.23,
+   "seconds": 0.45,
    "note": "no usable input found",
    "example": ""
   },
@@ -1365,7 +1365,7 @@
    "function": "ipaddress._BaseV6._compress_hextets",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.39,
+   "seconds": 0.81,
    "note": "",
    "example": "_BaseV6._compress_hextets([0, 0]) | return [0, 0] | returns ['', '', '']"
   },
@@ -1373,7 +1373,7 @@
    "function": "string.Formatter._vformat",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 1.03,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1381,7 +1381,7 @@
    "function": "string.Template.safe_substitute",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.03,
+   "seconds": 0.77,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1389,7 +1389,7 @@
    "function": "string.Formatter.convert_field",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.04,
+   "seconds": 0.3,
    "note": "",
    "example": "Formatter().convert_field(0, 'a') | return '0' | raises ValueError: Unknown conversion specifier a"
   },
@@ -1397,7 +1397,7 @@
    "function": "string.Formatter._vformat",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.05,
+   "seconds": 0.53,
    "note": "",
    "example": "Formatter()._vformat('3', [], 0, {}, 0) | return ('3', 0) | raises ValueError: Max string recursion exceeded"
   },
@@ -1405,7 +1405,7 @@
    "function": "string.Template.substitute",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.75,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1413,7 +1413,7 @@
    "function": "string.Template.__init_subclass__",
    "kind": "operator",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.67,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1421,7 +1421,7 @@
    "function": "string.Template.safe_substitute",
    "kind": "condition",
    "status": "same",
-   "seconds": 1.03,
+   "seconds": 0.75,
    "note": "",
    "example": ""
   },
@@ -1429,7 +1429,7 @@
    "function": "string.Formatter._vformat",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.05,
+   "seconds": 1.03,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1437,7 +1437,7 @@
    "function": "string.Formatter.get_value",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.03,
+   "seconds": 0.54,
    "note": "no usable input found",
    "example": ""
   },
@@ -1445,7 +1445,7 @@
    "function": "string.Formatter._vformat",
    "kind": "compare",
    "status": "changed",
-   "seconds": 1.06,
+   "seconds": 0.59,
    "note": "",
    "example": "Formatter()._vformat('A', [], 0, [], 0) | return ('A', 0) | raises AttributeError: 'NoneType' object has no attribute 'isdigit'"
   },
@@ -1453,7 +1453,7 @@
    "function": "string.Template.is_valid",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.64,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1461,15 +1461,15 @@
    "function": "string.Formatter._vformat",
    "kind": "number",
    "status": "changed",
-   "seconds": 1.07,
+   "seconds": 0.53,
    "note": "",
-   "example": "Formatter()._vformat('a', [], 0.0, 0.0, 0.0) | return ('a', 0) | raises ValueError: Max string recursion exceeded"
+   "example": "Formatter()._vformat('3', [], 0, {}, 0) | return ('3', 0) | raises ValueError: Max string recursion exceeded"
   },
   {
    "function": "string.Template.substitute",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.78,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1477,7 +1477,7 @@
    "function": "string.Formatter.vformat",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.03,
+   "seconds": 1.04,
    "note": "",
    "example": ""
   },
@@ -1485,7 +1485,7 @@
    "function": "string.Template.get_identifiers",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.05,
+   "seconds": 0.66,
    "note": "",
    "example": ""
   },
@@ -1493,7 +1493,7 @@
    "function": "string.Formatter._vformat",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.04,
+   "seconds": 1.03,
    "note": "",
    "example": ""
   },
@@ -1501,7 +1501,7 @@
    "function": "quopri.decode",
    "kind": "condition",
    "status": "untested",
-   "seconds": 0.98,
+   "seconds": 0.28,
    "note": "no usable input found",
    "example": ""
   },
@@ -1509,7 +1509,7 @@
    "function": "quopri.main",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.52,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1517,7 +1517,7 @@
    "function": "quopri.decode",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.98,
+   "seconds": 0.28,
    "note": "no usable input found",
    "example": ""
   },
@@ -1525,7 +1525,7 @@
    "function": "quopri.encode",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.33,
    "note": "no usable input found",
    "example": ""
   },
@@ -1533,7 +1533,7 @@
    "function": "quopri.decode",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.98,
+   "seconds": 0.29,
    "note": "no usable input found",
    "example": ""
   },
@@ -1541,7 +1541,7 @@
    "function": "quopri.encode",
    "kind": "compare",
    "status": "untested",
-   "seconds": 1.02,
+   "seconds": 0.33,
    "note": "no usable input found",
    "example": ""
   },
@@ -1549,7 +1549,7 @@
    "function": "quopri.decode",
    "kind": "condition",
    "status": "untested",
-   "seconds": 0.98,
+   "seconds": 0.29,
    "note": "no usable input found",
    "example": ""
   },
@@ -1557,7 +1557,7 @@
    "function": "quopri.quote",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.82,
+   "seconds": 0.32,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1565,7 +1565,7 @@
    "function": "quopri.decode",
    "kind": "number",
    "status": "untested",
-   "seconds": 0.98,
+   "seconds": 0.29,
    "note": "no usable input found",
    "example": ""
   },
@@ -1573,7 +1573,7 @@
    "function": "quopri.encode",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.02,
+   "seconds": 0.33,
    "note": "no usable input found",
    "example": ""
   },
@@ -1581,7 +1581,7 @@
    "function": "quopri.encode",
    "kind": "condition",
    "status": "untested",
-   "seconds": 1.04,
+   "seconds": 0.33,
    "note": "no usable input found",
    "example": ""
   },
@@ -1589,7 +1589,7 @@
    "function": "quopri.decode",
    "kind": "operator",
    "status": "untested",
-   "seconds": 0.99,
+   "seconds": 0.3,
    "note": "no usable input found",
    "example": ""
   },
@@ -1597,7 +1597,7 @@
    "function": "quopri.encode",
    "kind": "number",
    "status": "untested",
-   "seconds": 1.03,
+   "seconds": 0.33,
    "note": "no usable input found",
    "example": ""
   },
@@ -1605,7 +1605,7 @@
    "function": "quopri.decode",
    "kind": "operator",
    "status": "untested",
-   "seconds": 0.96,
+   "seconds": 0.28,
    "note": "no usable input found",
    "example": ""
   },
@@ -1613,7 +1613,7 @@
    "function": "quopri.decode",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 0.98,
+   "seconds": 0.29,
    "note": "no usable input found",
    "example": ""
   },
@@ -1621,7 +1621,7 @@
    "function": "quopri.main",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.03,
+   "seconds": 0.5,
    "note": "",
    "example": ""
   },
@@ -1629,7 +1629,7 @@
    "function": "quopri.unhex",
    "kind": "renamed",
    "status": "same",
-   "seconds": 0.98,
+   "seconds": 0.53,
    "note": "",
    "example": ""
   }

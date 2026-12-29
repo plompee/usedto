@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from usedto.playground import compare_sources  # noqa: E402
 
 PYODIDE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/"
-NEEDED = ["__init__", "values", "guard", "runner", "source", "guess", "explore", "playground"]
+NEEDED = ["__init__", "values", "guard", "runner", "source", "guess", "blame", "explore", "playground"]
 PRESETS = {
     "Cleaner discounts": ('''def price(total: float, code: str = "", quantity: int = 1):
     """What the customer pays."""

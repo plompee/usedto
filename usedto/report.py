@@ -66,6 +66,8 @@ def terminal(report: Report, colour=None) -> str:
                     out.append(f"      {_cut(e.call)}{paint('2', '   (from your tests)') if e.real else ''}")
                     out.append(f"        used to {paint('31', _cut(e.used_to))}")
                     out.append(f"        now     {paint('32', _cut(e.now))}")
+                    if e.why:
+                        out.append(f"        because {_cut(e.why)}")
             elif r.status == "same":
                 out.append(f"  {paint('32', '=')} {r.name}  {paint('2', _same_text(r))}")
             else:
@@ -89,8 +91,8 @@ def markdown(report: Report) -> str:
     out = ["### What this change does", "", summary(report)]
     changed = [(f, r) for f in report.files for r in f.results if r.status == "changed"]
     if changed:
-        out += ["", "| Call | Used to | Now |", "|---|---|---|"]
-        out += [f"| {code(e.call)} | {code(e.used_to)} | {code(e.now)} |" for _, r in changed for e in r.examples]
+        out += ["", "| Call | Used to | Now | Because |", "|---|---|---|---|"]
+        out += [f"| {code(e.call)} | {code(e.used_to)} | {code(e.now)} | {_cell(e.why)} |" for _, r in changed for e in r.examples]
     rest = [r for r in report.results if r.status != "changed"]
     if rest:
         out += ["", "<details><summary>Everything else</summary>", ""]
@@ -99,6 +101,10 @@ def markdown(report: Report) -> str:
     out += ["", "<sub>Both versions were run on the same inputs by "
             "[usedto](https://github.com/plompee/usedto). No difference found is not a proof of no difference.</sub>"]
     return "\n".join(out)
+
+
+def _cell(text):
+    return _cut(text).replace("|", "\\|")
 
 
 def as_json(report: Report) -> str:
@@ -137,5 +143,6 @@ def page(report: Report) -> str:
             for e in r.examples:
                 out.append(f"<dl><dt>Call</dt><dd><code>{esc(e.call)}</code></dd>"
                            f"<dt>Used to</dt><dd><code class=was>{esc(e.used_to)}</code></dd>"
-                           f"<dt>Now</dt><dd><code class=now>{esc(e.now)}</code></dd></dl>")
+                           f"<dt>Now</dt><dd><code class=now>{esc(e.now)}</code></dd>"
+                           + (f"<dt>Because</dt><dd><code>{esc(e.why)}</code></dd>" if e.why else "") + "</dl>")
     return "".join(out) + "</html>\n"

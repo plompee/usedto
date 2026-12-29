@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib
 import os
 import pickle
+import select
 import struct
 import subprocess
 import sys
@@ -55,25 +56,55 @@ class Worker:
             raise ImportError(ready)
 
     def _ask(self, message):
+        self._put(message)
+        return self._get()
+
+    def _put(self, message):
+        _write(self.process.stdin, message)
+
+    def _get(self):
+        if os.name == "posix":
+            if not select.select([self.process.stdout], [], [], HANG_SECONDS)[0]:
+                self.process.kill()
+            return _read(self.process.stdout)
         timer = threading.Timer(HANG_SECONDS, self.process.kill)
         timer.start()
         try:
-            _write(self.process.stdin, message)
             return _read(self.process.stdout)
         finally:
             timer.cancel()
 
-    def run_many(self, target, batch):
+    def send(self, target, batch, exact=False):
+        self.waiting = (target, batch, exact)
         if self.process is None:
             self._start()
         try:
-            return self._ask((target, batch))
+            self._put(self.waiting)
+        except OSError:
+            pass  # receive() finds out and starts again
+
+    def receive(self):
+        target, batch, exact = self.waiting
+        try:
+            return self._get()
         except (EOFError, OSError):
             self.close()
-            if len(batch) == 1:
-                return [Outcome("slow", shown="the process stopped")]
-            half = len(batch) // 2
-            return self.run_many(target, batch[:half]) + self.run_many(target, batch[half:])
+        if len(batch) == 1:
+            return [Outcome("slow", shown="the process stopped")]
+        out, half = [], (len(batch) + 1) // 2
+        for part in (batch[:half], batch[half:]):  # find the input that did it
+            self.send(target, part, exact)
+            out += self.receive()
+        return out
+
+    def attempt(self, source, target, batch):
+        if self.process is None:
+            self._start()
+        try:
+            return self._ask((source, target, batch))
+        except (EOFError, OSError):
+            self.close()
+            return None
 
     def close(self):
         if self.process:
@@ -114,6 +145,8 @@ def serve(root, module, filename):
                 _write(answers, True)
             except (Exception, SystemExit) as error:
                 _write(answers, f"{type(error).__name__}: {error}")
+        elif isinstance(message[0], str):
+            _write(answers, runner.attempt(*message))
         else:
-            target, batch = message
-            _write(answers, [runner.run(target, inputs) for inputs in batch])
+            target, batch, exact = message
+            _write(answers, [runner.run(target, inputs, exact) for inputs in batch])

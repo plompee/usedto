@@ -1,5 +1,11 @@
 """The search itself, on small pieces of code."""
 
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
 import pytest
 
 from usedto.playground import compare_sources
@@ -106,11 +112,13 @@ def test_broken_code_is_reported():
     assert "SyntaxError" in compare_sources("def f(:", "x = 1")["error"]
 
 
-def test_the_web_page_ships_this_version():
-    import json
-    import pathlib
-
+def test_the_web_page_ships_this_version(tmp_path):
     root = pathlib.Path(__file__).parent.parent
     bundle = (root / "web" / "bundle.js").read_text().removeprefix("window.USEDTO = ").rstrip(";\n")
+    (tmp_path / "usedto").mkdir()
     for name, text in json.loads(bundle)["files"].items():
         assert text == (root / "usedto" / name).read_text(), "run python tools/build_web.py"
+        (tmp_path / "usedto" / name).write_text(text)
+    # The page only has the files in the bundle, so they must be enough.
+    subprocess.run([sys.executable, "-c", "import usedto.playground"], cwd=tmp_path, check=True,
+                   env={**os.environ, "PYTHONPATH": str(tmp_path)})
