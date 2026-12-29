@@ -76,7 +76,7 @@ usedto agent install cursor   # Cursor
 
 From then on, each time the assistant finishes a turn, usedto compares your uncommitted Python changes with the last commit. If something behaves differently, the assistant gets the calls and has to look at them before it stops: it either fixes the code or tells you what changed. It hears about each difference once, and at most three times per conversation. If nothing changed, you notice nothing except a short wait.
 
-The command adds one hook to the project's own settings (`.claude/settings.json`, `.codex/hooks.json` or `.cursor/hooks.json`) and leaves the rest of the file as it is. To turn it off, delete that hook. For other assistants, put this into the file with their instructions, such as `AGENTS.md`: "After changing Python code, run `usedto` and explain every difference it shows."
+The command adds one hook to the project's own settings (`.claude/settings.json`, `.codex/hooks.json` or `.cursor/hooks.json`) and leaves the rest of the file as it is. To turn it off, delete that hook. I have run it with Claude Code. For Codex and Cursor I followed their documentation, so tell me if something is off. For other assistants, put this into the file with their instructions, such as `AGENTS.md`: "After changing Python code, run `usedto` and explain every difference it shows."
 
 **To keep the old behaviour.** `usedto --write-tests tests/test_before.py` turns the examples into ordinary pytest tests. They pass on the old version and fail on the new one until the difference is gone. If a change was meant, delete its test.
 
