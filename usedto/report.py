@@ -31,6 +31,8 @@ def summary(report: Report) -> str:
         return "No changed Python functions to compare."
     if same == len(report.results):
         return f"No difference found in {_plural(same, 'changed function')}."
+    if untested == len(report.results):
+        return f"{_plural(untested, 'changed function')} could not be tested."
     parts = [f"{changed} of {_plural(len(report.results), 'changed function')} behave{'s' if changed == 1 else ''} differently"]
     if same:
         parts.append(f"no difference found in {same}")
