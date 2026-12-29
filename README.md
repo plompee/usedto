@@ -69,7 +69,7 @@ usedto --check               # exit code 1 if any behaviour changed, for refacto
 ```yaml
 repos:
   - repo: https://github.com/plompee/usedto
-    rev: v0.4.0
+    rev: a2750f36246b3502e4db2827fca77a0626580fb3
     hooks:
       - id: usedto
 ```
