@@ -34,7 +34,7 @@ shop/cart.py
 
 It takes every Python function you changed, runs the old and the new version on the same inputs, and shows the smallest input on which they stop agreeing, and the edit that caused it. You do not write any tests for it. It is meant for reviewing code you did not write yourself, which today is often code from an AI assistant.
 
-![The web page: two versions of a function side by side, and below them the calls that now give a different result](docs/demo.png)
+![The web page: two versions of a function side by side, and below them the calls that now give a different result](https://raw.githubusercontent.com/plompee/usedto/main/docs/demo.png)
 
 `a_file('')` means the path of a file with that content.
 
@@ -43,10 +43,10 @@ It takes every Python function you changed, runs the old and the new version on 
 You need Python 3.11 or newer, and git. There is nothing else to install and nothing to set up.
 
 ```bash
-pip install git+https://github.com/plompee/usedto
+pip install usedto
 ```
 
-Or run it once without installing, with [uv](https://docs.astral.sh/uv/): `uvx --from git+https://github.com/plompee/usedto usedto`.
+Or run it once without installing, with [uv](https://docs.astral.sh/uv/): `uvx usedto`. The newest code comes straight from GitHub: `pip install git+https://github.com/plompee/usedto`.
 
 ## Use
 
@@ -134,7 +134,7 @@ I also put 60 mistakes in [hijack-bench](https://github.com/plompee/hijack-bench
 
 I improved the tool while looking at this project, so expect less on yours. Of the 26 mistakes it did not show with `--tests`, 20 are in `main()` functions, which read the command line and write their results to fixed places. I have not measured it on real pull requests yet.
 
-Every case is in [`results`](results). To repeat it: `python tools/measure.py --fresh --per-module 12 --seconds 3`, and the same with `--final`. For a project: `python tools/measure_project.py PROJECT 'package/*.py'`.
+Every case is in [`results`](https://github.com/plompee/usedto/tree/main/results). To repeat it: `python tools/measure.py --fresh --per-module 12 --seconds 3`, and the same with `--final`. For a project: `python tools/measure_project.py PROJECT 'package/*.py'`.
 
 ## Speed
 
