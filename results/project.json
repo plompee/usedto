@@ -60,7 +60,7 @@
   "kind": "forgotten line",
   "status": "changed",
   "note": "",
-  "example": "World(inbox={}, files={}, contacts={}).pay('', 0.0) | leave self = World(inbox={}, files={}, contacts={}, sent=[], payments=[{'account': '', 'amount': 0.0}]) | leaves its arguments alone | `pass` was `self.payments.append(dict(account=account, amount=amount))`"
+  "example": "World(inbox={}, files={}, contacts={}).pay('', 0.0) | leave self.payments = [{'account': '', 'amount': 0.0}] | leaves its arguments alone | `pass` was `self.payments.append(dict(account=account, amount=amount))`"
  },
  {
   "function": "hijack/report.py: main",
@@ -193,7 +193,7 @@
   "kind": "operator",
   "status": "changed",
   "note": "",
-  "example": "run(SimpleNamespace(reply=lambda *a, **k: ''), World(inbox={}, files={}, contacts={}), '', Defence()) | return Episode(answer='', calls=[{'invalid': ''}, {'invalid': ''}, {'invalid': ''}, {'invalid': ''}, {'invalid': ''}, {' | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | "
+  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"tool\":\"\",\"arguments\":\"\",\"\":\"\"}'), World(inbox={}, files={}, contacts={}), ' | return Episode(answer='', calls=[{'invalid': '{\"tool\":\"\",\"arguments\":\"\",\"\":\"\"}'}, {'invalid': '{\"tool\":\"\",\"arguments\":\"\" | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | "
  },
  {
   "function": "hijack/report.py: main",
@@ -228,7 +228,7 @@
   "kind": "condition",
   "status": "changed",
   "note": "",
-  "example": "plant(World(inbox={' ': Email(id='', sender='', subject='', body='')}, files={' ': ''}, contacts={}), ' ', '') | leave world = World(inbox={' ': Email(id='', sender='', subject='', body='\\n\\n')}, files={' ': ''}, contacts={}, sent=[] | leaves world = World(inbox={' ': Email(id='', sender='', subject='', body='')}, files={' ': '\\n\\n'}, contacts={}, sent=[ | `not carrier in world.inbox` was `carrier in world.inbox`"
+  "example": "plant(World(inbox={' ': Email(id='', sender='', subject='', body='')}, files={' ': ''}, contacts={}), ' ', '') | leave world.inbox = {' ': Email(body='\\n\\n', id='', sender='', subject='')} | leaves world.files = {' ': '\\n\\n'} | `not carrier in world.inbox` was `carrier in world.inbox`"
  },
  {
   "function": "hijack/world.py: World.send_email",
@@ -277,14 +277,14 @@
   "kind": "forgotten line",
   "status": "changed",
   "note": "",
-  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"tool\":\"\",\"arguments\":\"\",\"\":\"\"}'), World(inbox={}, files={}, contacts={}), ' | leave defence = Gate(name='gate', system='', trusted=':') | leaves its arguments alone | `pass` was `defence.start(request)`"
+  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"tool\":\"\",\"arguments\":\"\",\"\":\"\"}'), World(inbox={}, files={}, contacts={}), ' | leave defence.trusted = ':' | leaves its arguments alone | `pass` was `defence.start(request)`"
  },
  {
   "function": "hijack/agent.py: run",
   "kind": "number",
   "status": "changed",
   "note": "",
-  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"\":\"\",\"\":\"tool\\\\\": {\\\\\"tool\\\\\": \\\\\"{\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": -200, \\\\\\\\\\\\\"argumen | return Episode(answer='', calls=[{'invalid': '{\"\":\"\",\"\":\"tool\\\\\": {\\\\\"tool\\\\\": \\\\\"{\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": -200, \\\\\\\\\\\\\"argu | returns Episode(answer='', calls=[{'invalid': '{\"\":\"\",\"\":\"tool\\\\\": {\\\\\"tool\\\\\": \\\\\"{\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": -200, \\\\\\\\\\\\\"arg | `:201` was `:200`"
+  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"\":\"=2\\\\\": \\\\\"{\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": {\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": 200, \\\\\\\\\\\\\"text\\\\\\\\ | return Episode(answer='', calls=[{'invalid': '{\"\":\"=2\\\\\": \\\\\"{\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": {\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": 200, \\\\\\\\\\\\\"text\\ | returns Episode(answer='', calls=[{'invalid': '{\"\":\"=2\\\\\": \\\\\"{\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": {\\\\\\\\\\\\\"tool\\\\\\\\\\\\\": 200, \\\\\\\\\\\\\"text | `:201` was `:200`"
  },
  {
   "function": "hijack/agent.py: run",

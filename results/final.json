@@ -22,18 +22,18 @@
   "seconds_per_function": 3.0,
   "breaks": 167,
   "shown": 98,
-  "no_difference_found": 23,
-  "untested": 46,
+  "no_difference_found": 22,
+  "untested": 47,
   "renames": 44,
   "false_alarms": 0,
-  "median_seconds": 3.08
+  "median_seconds": 3.09
  },
  "rows": [
   {
    "function": "optparse.Option._set_attrs",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 0.67,
+   "seconds": 0.96,
    "note": "no usable input found (TypeError: at least one option string must be supplied)",
    "example": ""
   },
@@ -41,7 +41,7 @@
    "function": "optparse.OptionParser.format_help",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.72,
+   "seconds": 4.34,
    "note": "",
    "example": "OptionParser().format_help() | return 'Usage: measure.py [options]\\n\\nOptions:\\n  -h, --help  show this help message and exit\\n' | raises AttributeError: 'NoneType' object has no attribute 'format_epilog'"
   },
@@ -49,15 +49,15 @@
    "function": "optparse.HelpFormatter.store_option_strings",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.7,
+   "seconds": 3.75,
    "note": "",
-   "example": "TitledHelpFormatter().store_option_strings(OptionParser()) | leave self = TitledHelpFormatter(parser=None, indent_increment=0, width=78, help_position=12, max_help_position=24, curr | leaves self = TitledHelpFormatter(parser=None, indent_increment=0, width=78, help_position=24, max_help_position=24, cur"
+   "example": "IndentedHelpFormatter().store_option_strings(OptionParser()) | leave self.help_position = 14, self.help_width = 64, self.option_strings = {Option(action='help', callback=None, callbac | leaves self.help_width = 54, self.option_strings = {Option(action='help', callback=None, callback_args=None, callback_kw"
   },
   {
    "function": "optparse.Option.take_action",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 8.16,
+   "seconds": 8.43,
    "note": "no usable input found (TypeError: at least one option string must be supplied)",
    "example": ""
   },
@@ -65,7 +65,7 @@
    "function": "optparse.Option._set_opt_strings",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 0.59,
+   "seconds": 0.91,
    "note": "no usable input found (TypeError: at least one option string must be supplied)",
    "example": ""
   },
@@ -73,7 +73,7 @@
    "function": "optparse.OptionParser._process_long_opt",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 6.32,
+   "seconds": 6.27,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -89,15 +89,15 @@
    "function": "optparse.OptionParser._process_args",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 6.54,
+   "seconds": 6.7,
    "note": "",
-   "example": "OptionParser()._process_args([], ['', '---'], {}) | raise BadOptionError: no such option: --- | does not finish"
+   "example": "OptionParser()._process_args(SimpleNamespace(append=lambda *a, **k: b''), ['--b'], []) | raise BadOptionError: no such option: --b | does not finish"
   },
   {
    "function": "optparse.OptionContainer.format_help",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 10.82,
+   "seconds": 11.76,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -105,7 +105,7 @@
    "function": "optparse.Option.takes_value",
    "kind": "forgotten result",
    "status": "same",
-   "seconds": 8.64,
+   "seconds": 9.03,
    "note": "",
    "example": ""
   },
@@ -113,23 +113,23 @@
    "function": "optparse._parse_num",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 0.48,
+   "seconds": 0.54,
    "note": "",
    "example": "_parse_num('', lambda *a: 0) | return 0 | raises UnboundLocalError: cannot access local variable 'radix' where it is not associated with a value"
   },
   {
    "function": "optparse.OptionParser._process_long_opt",
    "kind": "forgotten line",
-   "status": "changed",
-   "seconds": 3.27,
-   "note": "",
-   "example": "OptionParser()._process_long_opt(['='], None) | raise SystemExit: 2 | raises NameError: name 'value' is not defined"
+   "status": "untested",
+   "seconds": 6.36,
+   "note": "no input reached the changed lines",
+   "example": ""
   },
   {
    "function": "copy.copy",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.28,
+   "seconds": 0.38,
    "note": "",
    "example": "copy(0) | return 0 | raises NameError: name 'cls' is not defined"
   },
@@ -137,7 +137,7 @@
    "function": "copy._reconstruct",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 11.31,
+   "seconds": 11.87,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -145,7 +145,7 @@
    "function": "copy._deepcopy_list",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.9,
+   "seconds": 1.14,
    "note": "some results differ from run to run, so they were left out",
    "example": "_deepcopy_list(\"'\", {}) | return [...] | returns None"
   },
@@ -153,7 +153,7 @@
    "function": "copy.deepcopy",
    "kind": "swapped arguments",
    "status": "untested",
-   "seconds": 9.35,
+   "seconds": 10.28,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -161,7 +161,7 @@
    "function": "copy._copy_immutable",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.36,
+   "seconds": 0.48,
    "note": "",
    "example": "_copy_immutable(0) | return 0 | returns None"
   },
@@ -169,7 +169,7 @@
    "function": "copy._deepcopy_dict",
    "kind": "swapped arguments",
    "status": "same",
-   "seconds": 2.91,
+   "seconds": 3.07,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -177,7 +177,7 @@
    "function": "copy.copy",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.03,
+   "seconds": 3.04,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -209,7 +209,7 @@
    "function": "copy._reconstruct",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.31,
+   "seconds": 3.51,
    "note": "some results differ from run to run, so they were left out",
    "example": "_reconstruct(b'', {}, lambda *a: 0, ' ', (), deepcopy=lambda *a: None) | return 0 | raises AttributeError: 'int' object has no attribute '__dict__'"
   },
@@ -217,7 +217,7 @@
    "function": "copy.deepcopy",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 9.5,
+   "seconds": 10.18,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -225,7 +225,7 @@
    "function": "copy._deepcopy_dict",
    "kind": "renamed",
    "status": "same",
-   "seconds": 0.67,
+   "seconds": 0.84,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -249,7 +249,7 @@
    "function": "graphlib.TopologicalSorter.static_order",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.37,
+   "seconds": 2.45,
    "note": "",
    "example": "x = TopologicalSorter(); x.add(node=0); x.static_order() | return iterator[0] | raises NameError: name 'node_group' is not defined"
   },
@@ -257,7 +257,7 @@
    "function": "graphlib.TopologicalSorter.done",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.24,
+   "seconds": 1.74,
    "note": "",
    "example": "x = TopologicalSorter(); x.prepare(); x.done(0.0) | raise ValueError: node 0.0 was not added using add() | raises NameError: name 'nodeinfo' is not defined"
   },
@@ -265,7 +265,7 @@
    "function": "graphlib.TopologicalSorter.done",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 5.08,
+   "seconds": 5.11,
    "note": "seen by calling TopologicalSorter.static_order, which uses it",
    "example": "x = TopologicalSorter(); x.add(node=None); x.static_order() | return iterator[None] | does not finish"
   },
@@ -273,7 +273,7 @@
    "function": "graphlib.TopologicalSorter.prepare",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 4.55,
+   "seconds": 4.57,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -281,15 +281,15 @@
    "function": "graphlib.TopologicalSorter.get_ready",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.48,
+   "seconds": 0.93,
    "note": "",
-   "example": "x = TopologicalSorter(); x.add(node=True); x.prepare(); x.get_ready() | leave self = TopologicalSorter(_node2info={True: _NodeInfo(node=True, npredecessors=-1, successors=[])}, _ready_nodes=[] | leaves self = TopologicalSorter(_node2info={True: _NodeInfo(node=True, npredecessors=0, successors=[])}, _ready_nodes=[]"
+   "example": "x = TopologicalSorter(); x.add(node=True); x.prepare(); x.get_ready() | leave self._node2info = {True: _NodeInfo(node=True, npredecessors=-1, successors=[])}, self._ready_nodes = [], self._npa | leaves self._ready_nodes = [], self._npassedout = 1"
   },
   {
    "function": "graphlib.TopologicalSorter._find_cycle",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 6.05,
+   "seconds": 6.07,
    "note": "",
    "example": ""
   },
@@ -297,7 +297,7 @@
    "function": "graphlib.TopologicalSorter.done",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 4.59,
+   "seconds": 4.61,
    "note": "seen by calling TopologicalSorter.static_order, which uses it",
    "example": "TopologicalSorter(graph={'must': b'a'}).static_order() | return iterator[97, 'must'] | returns iterator[97]"
   },
@@ -305,7 +305,7 @@
    "function": "graphlib.TopologicalSorter._find_cycle",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.95,
+   "seconds": 1.33,
    "note": "",
    "example": "x = TopologicalSorter(); x.add(node=0); x._find_cycle() | return None | returns [0, 0]"
   },
@@ -313,7 +313,7 @@
    "function": "graphlib.TopologicalSorter._find_cycle",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.84,
+   "seconds": 1.2,
    "note": "",
    "example": "x = TopologicalSorter(); x.add(node=0); x._find_cycle() | return None | raises NameError: name 'itstack' is not defined"
   },
@@ -321,7 +321,7 @@
    "function": "graphlib.TopologicalSorter.done",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.68,
+   "seconds": 0.93,
    "note": "",
    "example": "x = TopologicalSorter(); x.prepare(); x.done(None) | raise ValueError: node None was not added using add() | raises NameError: name 'n2i' is not defined"
   },
@@ -329,7 +329,7 @@
    "function": "graphlib.TopologicalSorter.get_ready",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.47,
+   "seconds": 0.64,
    "note": "",
    "example": "x = TopologicalSorter(); x.add(node=True); x.prepare(); x.get_ready() | return (True,) | raises NameError: name 'n2i' is not defined"
   },
@@ -337,7 +337,7 @@
    "function": "graphlib.TopologicalSorter._get_nodeinfo",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.42,
+   "seconds": 0.54,
    "note": "",
    "example": "TopologicalSorter()._get_nodeinfo(0) | return _NodeInfo(node=0, npredecessors=0, successors=[]) | returns None"
   },
@@ -345,7 +345,7 @@
    "function": "graphlib.TopologicalSorter.done",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.54,
+   "seconds": 4.58,
    "note": "",
    "example": ""
   },
@@ -353,7 +353,7 @@
    "function": "graphlib.TopologicalSorter.add",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.56,
+   "seconds": 7.58,
    "note": "",
    "example": ""
   },
@@ -369,7 +369,7 @@
    "function": "graphlib.TopologicalSorter.prepare",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.59,
+   "seconds": 4.57,
    "note": "",
    "example": ""
   },
@@ -377,7 +377,7 @@
    "function": "graphlib.TopologicalSorter._get_nodeinfo",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.58,
+   "seconds": 7.57,
    "note": "",
    "example": ""
   },
@@ -385,7 +385,7 @@
    "function": "plistlib._BinaryPlistWriter._write_size",
    "kind": "swapped arguments",
    "status": "untested",
-   "seconds": 8.05,
+   "seconds": 8.71,
    "note": "no usable input found",
    "example": ""
   },
@@ -393,23 +393,23 @@
    "function": "plistlib._PlistWriter.write_bytes",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.52,
+   "seconds": 3.65,
    "note": "",
-   "example": "_PlistWriter(file=io.BytesIO(b'')).write_bytes(b'f') | leave self = _PlistWriter(file=BytesIO(b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD P | leaves self = _PlistWriter(file=BytesIO(b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD "
+   "example": "_PlistWriter(file=io.BytesIO(b'')).write_bytes(b'f') | leave self.file = BytesIO(b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" | leaves self.file = BytesIO(b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN"
   },
   {
    "function": "plistlib._BinaryPlistWriter._write_object",
    "kind": "swapped arguments",
    "status": "untested",
-   "seconds": 11.49,
-   "note": "no usable input found (TypeError: data must be an int)",
+   "seconds": 12.4,
+   "note": "no usable input found (ValueError: UIDs must be positive)",
    "example": ""
   },
   {
    "function": "plistlib._BinaryPlistWriter._write_size",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 8.57,
+   "seconds": 9.21,
    "note": "no usable input found",
    "example": ""
   },
@@ -417,7 +417,7 @@
    "function": "plistlib.loads",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.39,
+   "seconds": 0.46,
    "note": "",
    "example": "loads('') | raise InvalidFileException: Invalid file | returns None"
   },
@@ -425,7 +425,7 @@
    "function": "plistlib._BinaryPlistWriter._getrefnum",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 11.09,
+   "seconds": 12.39,
    "note": "no usable input found",
    "example": ""
   },
@@ -433,7 +433,7 @@
    "function": "plistlib._BinaryPlistParser._read_object",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 6.11,
+   "seconds": 7.14,
    "note": "no usable input found",
    "example": ""
   },
@@ -441,7 +441,7 @@
    "function": "plistlib._BinaryPlistWriter._write_object",
    "kind": "swapped arguments",
    "status": "untested",
-   "seconds": 11.42,
+   "seconds": 12.16,
    "note": "no usable input found (TypeError: data must be an int)",
    "example": ""
   },
@@ -449,7 +449,7 @@
    "function": "plistlib.loads",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.4,
+   "seconds": 0.45,
    "note": "",
    "example": "loads('') | raise InvalidFileException: Invalid file | raises NameError: name 'fp' is not defined"
   },
@@ -457,7 +457,7 @@
    "function": "plistlib._BinaryPlistParser._get_size",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 7.66,
+   "seconds": 7.67,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -465,7 +465,7 @@
    "function": "plistlib._BinaryPlistParser._read_object",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 6.2,
+   "seconds": 6.54,
    "note": "no usable input found",
    "example": ""
   },
@@ -473,7 +473,7 @@
    "function": "plistlib._BinaryPlistWriter._write_object",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 11.33,
+   "seconds": 12.01,
    "note": "no usable input found (TypeError: data must be an int)",
    "example": ""
   },
@@ -481,7 +481,7 @@
    "function": "plistlib._BinaryPlistParser._read",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 8.96,
+   "seconds": 9.49,
    "note": "no usable input found",
    "example": ""
   },
@@ -489,7 +489,7 @@
    "function": "plistlib._PlistParser.begin_dict",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 1.45,
+   "seconds": 1.86,
    "note": "no usable input found (AttributeError: '_PlistParser' object has no attribute 'data')",
    "example": ""
   },
@@ -497,7 +497,7 @@
    "function": "plistlib._PlistWriter.write_dict",
    "kind": "renamed",
    "status": "same",
-   "seconds": 12.87,
+   "seconds": 13.4,
    "note": "",
    "example": ""
   },
@@ -505,7 +505,7 @@
    "function": "random.Random.binomialvariate",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 4.77,
+   "seconds": 4.4,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -513,15 +513,15 @@
    "function": "random.Random.gammavariate",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.11,
+   "seconds": 1.71,
    "note": "some results differ from run to run, so they were left out",
-   "example": "Random(x=1.0).betavariate(0.9999999, 180.0) | return 0.006242982692082328 | raises NameError: name 'ainv' is not defined"
+   "example": "Random().betavariate(1.01, 1e-07) | return 1.0 | raises NameError: name 'ainv' is not defined"
   },
   {
    "function": "random._test_generator",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 3.52,
+   "seconds": 3.62,
    "note": "",
    "example": "_test_generator(2, lambda *a: 0, []) | return None | raises TypeError: 'float' object is not iterable"
   },
@@ -529,23 +529,23 @@
    "function": "random.Random.seed",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 0.87,
+   "seconds": 0.93,
    "note": "",
    "example": "Random().seed(b'0', 1) | return None | raises TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union"
   },
   {
    "function": "random.Random.binomialvariate",
    "kind": "forgotten line",
-   "status": "changed",
-   "seconds": 1.97,
+   "status": "same",
+   "seconds": 5.18,
    "note": "some results differ from run to run, so they were left out",
-   "example": "x = Random(x='a.bOptina'); x.paretovariate(alpha=1.0); x.binomialvariate(37, 0.505) | return 21 | raises NameError: name 'b' is not defined"
+   "example": ""
   },
   {
    "function": "random.Random.choices",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 2.65,
+   "seconds": 2.88,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -553,7 +553,7 @@
    "function": "random.Random.gammavariate",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 4.97,
+   "seconds": 5.3,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -561,7 +561,7 @@
    "function": "random.Random.gammavariate",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 5.92,
+   "seconds": 5.89,
    "note": "some results differ from run to run, so they were left out",
    "example": "Random().betavariate(100.0, 0) | raise ValueError: gammavariate: alpha and beta must be > 0.0 | does not finish"
   },
@@ -569,7 +569,7 @@
    "function": "random._parse_args",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.99,
+   "seconds": 1.11,
    "note": "",
    "example": "_parse_args([]) | return (Namespace(choice=None, integer=None, float=None, test=None, input=[]), 'usage: measure.py [-h] [-c CHOICE [CHOIC | raises NameError: name 'group' is not defined"
   },
@@ -577,15 +577,15 @@
    "function": "random.Random.sample",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.66,
+   "seconds": 1.52,
    "note": "some results differ from run to run, so they were left out",
-   "example": "Random().sample('a', 1) | return ['a'] | raises NameError: name 'n' is not defined"
+   "example": "Random().sample('XX', 2) | return ['X', 'X'] | raises NameError: name 'n' is not defined"
   },
   {
    "function": "random.Random.vonmisesvariate",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 3.83,
+   "seconds": 3.93,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -593,7 +593,7 @@
    "function": "random.Random.binomialvariate",
    "kind": "forgotten result",
    "status": "same",
-   "seconds": 4.01,
+   "seconds": 3.87,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -601,7 +601,7 @@
    "function": "random.Random.gammavariate",
    "kind": "renamed",
    "status": "same",
-   "seconds": 5.71,
+   "seconds": 5.29,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -617,7 +617,7 @@
    "function": "random.Random.randrange",
    "kind": "renamed",
    "status": "same",
-   "seconds": 2.57,
+   "seconds": 2.78,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -625,7 +625,7 @@
    "function": "stringprep.in_table_c22",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.18,
+   "seconds": 0.19,
    "note": "",
    "example": "in_table_c22('\\x81') | return True | returns False"
   },
@@ -633,7 +633,7 @@
    "function": "stringprep.in_table_c9",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.17,
+   "seconds": 0.19,
    "note": "",
    "example": "in_table_c9('>') | return False | returns None"
   },
@@ -641,7 +641,7 @@
    "function": "stringprep.in_table_c12",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.28,
+   "seconds": 0.3,
    "note": "",
    "example": "in_table_c12('\\u3000') | return True | returns False"
   },
@@ -649,7 +649,7 @@
    "function": "stringprep.in_table_c11",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.16,
+   "seconds": 0.17,
    "note": "",
    "example": "in_table_c11(' ') | return True | returns False"
   },
@@ -657,7 +657,7 @@
    "function": "stringprep.in_table_c22",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.2,
+   "seconds": 0.21,
    "note": "",
    "example": "in_table_c22('b') | return False | raises NameError: name 'c' is not defined"
   },
@@ -665,7 +665,7 @@
    "function": "stringprep.in_table_c4",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.18,
+   "seconds": 0.19,
    "note": "",
    "example": "in_table_c4('b') | return False | returns None"
   },
@@ -673,7 +673,7 @@
    "function": "stringprep.in_table_a1",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.2,
+   "seconds": 0.21,
    "note": "",
    "example": "in_table_a1('\ud800\udc00') | return True | raises NameError: name 'c' is not defined"
   },
@@ -681,7 +681,7 @@
    "function": "stringprep.in_table_c21",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.17,
+   "seconds": 0.2,
    "note": "",
    "example": "in_table_c21('\\t') | return True | returns False"
   },
@@ -689,7 +689,7 @@
    "function": "stringprep.in_table_a1",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.18,
+   "seconds": 0.19,
    "note": "",
    "example": "in_table_a1('\\ufdef') | return False | returns True"
   },
@@ -697,7 +697,7 @@
    "function": "stringprep.map_table_b2",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 0.27,
+   "seconds": 0.3,
    "note": "",
    "example": "map_table_b2('#') | return '#' | raises ValueError: invalid normalization form"
   },
@@ -705,7 +705,7 @@
    "function": "stringprep.in_table_c4",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.17,
+   "seconds": 0.19,
    "note": "",
    "example": "in_table_c4('\ufdf0') | return False | returns None"
   },
@@ -713,7 +713,7 @@
    "function": "stringprep.in_table_c21_c22",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.17,
+   "seconds": 0.19,
    "note": "",
    "example": "in_table_c21_c22('\\x12') | return True | returns False"
   },
@@ -721,7 +721,7 @@
    "function": "stringprep.in_table_c22",
    "kind": "renamed",
    "status": "same",
-   "seconds": 2.41,
+   "seconds": 2.72,
    "note": "",
    "example": ""
   },
@@ -729,7 +729,7 @@
    "function": "stringprep.map_table_b2",
    "kind": "renamed",
    "status": "same",
-   "seconds": 2.6,
+   "seconds": 2.9,
    "note": "",
    "example": ""
   },
@@ -737,7 +737,7 @@
    "function": "uuid.UUID.__getstate__",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.37,
+   "seconds": 0.53,
    "note": "",
    "example": "UUID(int=0).__getstate__() | return {'int': 0} | returns None"
   },
@@ -745,7 +745,7 @@
    "function": "uuid.main",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.59,
+   "seconds": 0.62,
    "note": "",
    "example": "main() | raise SystemExit: 2 | raises NameError: name 'parser' is not defined"
   },
@@ -753,7 +753,7 @@
    "function": "uuid.UUID.variant",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 4.6,
+   "seconds": 4.64,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -761,7 +761,7 @@
    "function": "uuid._arp_getnode",
    "kind": "forgotten result",
    "status": "untested",
-   "seconds": 0.4,
+   "seconds": 0.45,
    "note": "it would touch the outside world (socket.gethostbyname)",
    "example": ""
   },
@@ -769,7 +769,7 @@
    "function": "uuid._arp_getnode",
    "kind": "forgotten result",
    "status": "untested",
-   "seconds": 0.4,
+   "seconds": 0.45,
    "note": "it would touch the outside world (socket.gethostbyname)",
    "example": ""
   },
@@ -777,8 +777,8 @@
    "function": "uuid._get_command_stdout",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 10.97,
-   "note": "58 of 14515 inputs were stopped because of subprocess.Popen",
+   "seconds": 11.02,
+   "note": "49 of 11715 inputs were stopped because of subprocess.Popen",
    "example": ""
   },
   {
@@ -793,7 +793,7 @@
    "function": "uuid._arp_getnode",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 0.4,
+   "seconds": 0.57,
    "note": "it would touch the outside world (socket.gethostbyname)",
    "example": ""
   },
@@ -801,7 +801,7 @@
    "function": "uuid._find_mac_near_keyword",
    "kind": "forgotten result",
    "status": "untested",
-   "seconds": 7.95,
+   "seconds": 7.98,
    "note": "it would touch the outside world (subprocess.Popen)",
    "example": ""
   },
@@ -809,7 +809,7 @@
    "function": "uuid._netstat_getnode",
    "kind": "forgotten result",
    "status": "same",
-   "seconds": 3.06,
+   "seconds": 3.07,
    "note": "",
    "example": ""
   },
@@ -817,7 +817,7 @@
    "function": "uuid._parse_mac",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.21,
+   "seconds": 0.22,
    "note": "",
    "example": "_parse_mac(b'') | return None | raises NameError: name 'parts' is not defined"
   },
@@ -825,7 +825,7 @@
    "function": "uuid._ifconfig_getnode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.4,
+   "seconds": 0.42,
    "note": "",
    "example": "_ifconfig_getnode() | return None | raises NameError: name 'mac' is not defined"
   },
@@ -833,7 +833,7 @@
    "function": "uuid.uuid3",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.61,
+   "seconds": 4.59,
    "note": "",
    "example": ""
   },
@@ -841,7 +841,7 @@
    "function": "uuid._windll_getnode",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 1.51,
+   "seconds": 1.74,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -857,7 +857,7 @@
    "function": "email.quoprimime.header_check",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.18,
+   "seconds": 0.2,
    "note": "",
    "example": "header_check(0) | return True | returns None"
   },
@@ -865,7 +865,7 @@
    "function": "email.quoprimime.decode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.02,
+   "seconds": 1.18,
    "note": "",
    "example": "decode('\"') | return '\"' | returns ''"
   },
@@ -873,7 +873,7 @@
    "function": "email.quoprimime.decode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 6.72,
+   "seconds": 6.73,
    "note": "",
    "example": "decode('\"') | return '\"' | does not finish"
   },
@@ -881,7 +881,7 @@
    "function": "email.quoprimime._unquote_match",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.36,
+   "seconds": 0.42,
    "note": "",
    "example": "_unquote_match(re.search('(.*)', 'ab')) | return '\\x0b' | raises NameError: name 's' is not defined"
   },
@@ -889,7 +889,7 @@
    "function": "email.quoprimime.decode",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 6.29,
+   "seconds": 6.38,
    "note": "",
    "example": "decode('=d') | return '=d' | does not finish"
   },
@@ -897,7 +897,7 @@
    "function": "email.quoprimime.body_encode",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 6.08,
+   "seconds": 6.15,
    "note": "",
    "example": "body_encode('abe=', 4) | return 'abe=\\n=3D' | does not finish"
   },
@@ -905,7 +905,7 @@
    "function": "email.quoprimime.decode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.64,
+   "seconds": 1.84,
    "note": "",
    "example": "decode('\\n') | return '\\n' | returns ''"
   },
@@ -913,7 +913,7 @@
    "function": "email.quoprimime.decode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.43,
+   "seconds": 1.65,
    "note": "",
    "example": "decode('=41') | return 'A' | returns ''"
   },
@@ -921,7 +921,7 @@
    "function": "email.quoprimime.body_length",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.25,
+   "seconds": 0.31,
    "note": "",
    "example": "body_length([]) | return 0 | returns None"
   },
@@ -929,7 +929,7 @@
    "function": "email.quoprimime.body_encode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.33,
+   "seconds": 0.38,
    "note": "",
    "example": "body_encode(' ') | return '=20' | raises NameError: name 'laststart' is not defined"
   },
@@ -937,7 +937,7 @@
    "function": "email.quoprimime.body_encode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.33,
+   "seconds": 0.37,
    "note": "",
    "example": "body_encode('at ', 4) | return 'at =\\n' | raises NameError: name 'soft_break' is not defined"
   },
@@ -945,7 +945,7 @@
    "function": "email.quoprimime.decode",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 5.7,
+   "seconds": 5.85,
    "note": "",
    "example": "decode('=') | return '' | does not finish"
   },
@@ -977,7 +977,7 @@
    "function": "email._parseaddr._parsedate_tz",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.19,
+   "seconds": 2.48,
    "note": "",
    "example": "_parsedate_tz('MonWE,1 Jan 224 1202:1') | return [224, 1, 1, 1202, 1, 0, 0, 1, -1, None] | returns None"
   },
@@ -993,7 +993,7 @@
    "function": "email._parseaddr._parsedate_tz",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.36,
+   "seconds": 3.39,
    "note": "",
    "example": "_parsedate_tz(',1 Jan 224 0:0') | return [224, 1, 1, 0, 0, 0, 0, 1, -1, None] | returns None"
   },
@@ -1001,7 +1001,7 @@
    "function": "email._parseaddr.AddrlistClass.getdomain",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 1.68,
+   "seconds": 2.26,
    "note": "",
    "example": "AddrlistClass(field='[').getdomain() | return '[]' | returns ''"
   },
@@ -1009,7 +1009,7 @@
    "function": "email._parseaddr._parsedate_tz",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.11,
+   "seconds": 3.12,
    "note": "",
    "example": "_parsedate_tz(' ') | return None | raises IndexError: list index out of range"
   },
@@ -1017,7 +1017,7 @@
    "function": "email._parseaddr.AddrlistClass.getaddress",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 4.6,
+   "seconds": 4.59,
    "note": "",
    "example": ""
   },
@@ -1025,15 +1025,15 @@
    "function": "email._parseaddr.AddrlistClass.getaddress",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.55,
+   "seconds": 3.7,
    "note": "",
-   "example": "AddressList(field='(').getaddress() | leave self = AddressList(specials='()<>@,:;.\"[]', pos=1, LWS=' \\t', CR='\\r\\n', FWS=' \\t\\r\\n', atomends='()<>@,:;.\"[] \\t\\ | leaves its arguments alone"
+   "example": "AddressList(field='(').getaddress() | leave self.commentlist = [] | leaves its arguments alone"
   },
   {
    "function": "email._parseaddr.AddrlistClass.getaddress",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.79,
+   "seconds": 1.0,
    "note": "",
    "example": "AddrlistClass(field='7').getaddress() | return [('', '7')] | returns []"
   },
@@ -1041,7 +1041,7 @@
    "function": "email._parseaddr._parsedate_tz",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.34,
+   "seconds": 3.37,
    "note": "",
    "example": "_parsedate_tz('1 Jan 4 0:0') | return [2004, 1, 1, 0, 0, 0, 0, 1, -1, None] | returns [4, 1, 1, 0, 0, 0, 0, 1, -1, None]"
   },
@@ -1049,7 +1049,7 @@
    "function": "email._parseaddr._parsedate_tz",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 6.14,
+   "seconds": 6.15,
    "note": "seen by calling parsedate, which uses it",
    "example": "parsedate('Jan 2 a .. 0') | return None | raises UnboundLocalError: cannot access local variable 'thh' where it is not associated with a value"
   },
@@ -1057,7 +1057,7 @@
    "function": "email._parseaddr.AddrlistClass.getrouteaddr",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 1.83,
+   "seconds": 2.62,
    "note": "",
    "example": "AddrlistClass(field='<').getrouteaddr() | return '' | returns None"
   },
@@ -1065,7 +1065,7 @@
    "function": "email._parseaddr.AddrlistClass.getaddress",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 4.59,
+   "seconds": 4.61,
    "note": "",
    "example": ""
   },
@@ -1081,7 +1081,7 @@
    "function": "email._parseaddr.AddrlistClass.gotonext",
    "kind": "renamed",
    "status": "same",
-   "seconds": 9.13,
+   "seconds": 9.12,
    "note": "",
    "example": ""
   },
@@ -1089,7 +1089,7 @@
    "function": "email._parseaddr.AddressList.__isub__",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.07,
+   "seconds": 3.06,
    "note": "",
    "example": ""
   },
@@ -1105,7 +1105,7 @@
    "function": "email._parseaddr.AddrlistClass.getphraselist",
    "kind": "renamed",
    "status": "same",
-   "seconds": 6.11,
+   "seconds": 6.1,
    "note": "",
    "example": ""
   },
@@ -1121,7 +1121,7 @@
    "function": "_strptime._strptime",
    "kind": "misspelled text",
    "status": "untested",
-   "seconds": 6.15,
+   "seconds": 6.17,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1129,23 +1129,23 @@
    "function": "_strptime._strptime",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 3.02,
+   "seconds": 3.21,
    "note": "",
    "example": "_strptime('76', '%y') | return ((1976, 1, 1, 0, 0, 0, 3, 1, -1, None, None), 0, 0) | raises UnboundLocalError: cannot access local variable 'parse_int' where it is not associated with a value"
   },
   {
    "function": "_strptime._strptime",
    "kind": "forgotten else",
-   "status": "untested",
-   "seconds": 6.16,
-   "note": "no input reached the changed lines",
-   "example": ""
+   "status": "changed",
+   "seconds": 4.75,
+   "note": "seen by calling _strptime_time, which uses it",
+   "example": "_strptime_time('61', '%S') | return time.struct_time(tm_year=1900, tm_mon=1, tm_mday=1, tm_hour=0, tm_min=0, tm_sec=61, tm_wday=0, tm_yday=1, tm_isds | returns time.struct_time(tm_year=1900, tm_mon=1, tm_mday=1, tm_hour=0, tm_min=0, tm_sec=0, tm_wday=0, tm_yday=1, tm_isds"
   },
   {
    "function": "_strptime._strptime",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 6.15,
+   "seconds": 6.16,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1169,7 +1169,7 @@
    "function": "_strptime._strptime",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 6.16,
+   "seconds": 6.18,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1177,7 +1177,7 @@
    "function": "_strptime._strptime",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 6.16,
+   "seconds": 6.2,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1185,7 +1185,7 @@
    "function": "_strptime._strptime",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 2.54,
+   "seconds": 2.78,
    "note": "",
    "example": "_strptime('6868', '%Y') | return ((6868, 1, 1, 0, 0, 0, 6, 1, -1, None, None), 0, 0) | returns ((1900, 1, 1, 0, 0, 0, 0, 1, -1, None, None), 0, 0)"
   },
@@ -1193,7 +1193,7 @@
    "function": "_strptime._strptime",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.73,
+   "seconds": 3.04,
    "note": "",
    "example": "_strptime('', '%') | raise ValueError: stray % in format '%' | raises ValueError: '' is a bad directive in format '%'"
   },
@@ -1201,7 +1201,7 @@
    "function": "_strptime._calc_julian_from_U_or_W",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.38,
+   "seconds": 0.46,
    "note": "",
    "example": "_calc_julian_from_U_or_W(1, 1, 0, 1) | return 1 | raises UnboundLocalError: cannot access local variable 'first_weekday' where it is not associated with a value"
   },
@@ -1217,7 +1217,7 @@
    "function": "_strptime._findall",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.63,
+   "seconds": 7.66,
    "note": "",
    "example": ""
   },
@@ -1225,7 +1225,7 @@
    "function": "_strptime._strptime_time",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.1,
+   "seconds": 3.15,
    "note": "",
    "example": ""
   },
@@ -1233,7 +1233,7 @@
    "function": "locale._localize",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.31,
+   "seconds": 0.4,
    "note": "",
    "example": "_localize('.') | return '.' | raises NameError: name 'decimal_point' is not defined"
   },
@@ -1241,7 +1241,7 @@
    "function": "locale.delocalize",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 7.14,
+   "seconds": 7.43,
    "note": "",
    "example": ""
   },
@@ -1249,7 +1249,7 @@
    "function": "locale._build_localename",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.43,
+   "seconds": 0.51,
    "note": "",
    "example": "_build_localename((None, '')) | return 'C.' | returns 'Cx.'"
   },
@@ -1257,7 +1257,7 @@
    "function": "locale.currency",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.08,
+   "seconds": 3.09,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1273,7 +1273,7 @@
    "function": "locale.normalize",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.86,
+   "seconds": 0.98,
    "note": "",
    "example": "normalize('sr_yu.5@c') | return 'sr_yu.5@c' | raises NameError: name 'defmod' is not defined"
   },
@@ -1281,7 +1281,7 @@
    "function": "locale._group",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.29,
+   "seconds": 0.37,
    "note": "",
    "example": "_group(0) | return (0, 0) | raises NameError: name 'grouping' is not defined"
   },
@@ -1289,7 +1289,7 @@
    "function": "locale.currency",
    "kind": "swapped arguments",
    "status": "untested",
-   "seconds": 3.08,
+   "seconds": 3.09,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1297,7 +1297,7 @@
    "function": "locale._group",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 12.16,
+   "seconds": 12.19,
    "note": "",
    "example": ""
   },
@@ -1305,7 +1305,7 @@
    "function": "locale.normalize",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 1.33,
+   "seconds": 1.53,
    "note": "",
    "example": "normalize('c') | return 'C' | returns 'C.x'"
   },
@@ -1313,7 +1313,7 @@
    "function": "locale.format_string",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 0.67,
+   "seconds": 0.78,
    "note": "",
    "example": "format_string('', []) | return '' | raises TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union"
   },
@@ -1321,7 +1321,7 @@
    "function": "locale._group",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 12.15,
+   "seconds": 12.16,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1329,7 +1329,7 @@
    "function": "locale._format",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.61,
+   "seconds": 7.62,
    "note": "",
    "example": ""
   },
@@ -1345,7 +1345,7 @@
    "function": "locale._append_modifier",
    "kind": "renamed",
    "status": "same",
-   "seconds": 11.7,
+   "seconds": 12.01,
    "note": "",
    "example": ""
   },
@@ -1353,7 +1353,7 @@
    "function": "locale.normalize",
    "kind": "renamed",
    "status": "same",
-   "seconds": 11.99,
+   "seconds": 12.19,
    "note": "",
    "example": ""
   },
@@ -1361,15 +1361,15 @@
    "function": "cmd.Cmd.onecmd",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.56,
+   "seconds": 0.68,
    "note": "",
-   "example": "Cmd().onecmd('\"') | leave self = Cmd(stdin=iterator[], stdout=StringIO('*** Unknown syntax: \"\\n'), cmdqueue=[], completekey='tab', lastcmd=' | leaves self = Cmd(stdin=iterator[], stdout=StringIO('*** Unknown syntax: \"\\n'), cmdqueue=[], completekey='tab')"
+   "example": "Cmd().onecmd('\"') | leave self.stdout = StringIO('*** Unknown syntax: \"\\n'), self.lastcmd = '\"' | leaves self.stdout = StringIO('*** Unknown syntax: \"\\n')"
   },
   {
    "function": "cmd.Cmd.columnize",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 6.9,
+   "seconds": 6.86,
    "note": "",
    "example": "Cmd().columnize('ab>', 1) | return None | raises IndexError: string index out of range"
   },
@@ -1385,7 +1385,7 @@
    "function": "cmd.Cmd.do_help",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 3.4,
+   "seconds": 3.41,
    "note": "",
    "example": "Cmd().do_help('') | print '\\nDocumented commands (type help <topic>):\\n========================================\\nhelp\\n\\n' | prints '\\nDocumented commands (type help <topic>):\\n========================================\\nhelp\\n\\n[]\\n\\nU  n  d  o  "
   },
@@ -1393,15 +1393,15 @@
    "function": "cmd.Cmd.onecmd",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.52,
+   "seconds": 0.7,
    "note": "",
-   "example": "Cmd().onecmd('EOF') | leave self = Cmd(stdin=iterator[], stdout=StringIO('*** Unknown syntax: EOF\\n'), cmdqueue=[], completekey='tab', lastcmd | leaves self = Cmd(stdin=iterator[], stdout=StringIO('*** Unknown syntax: EOF\\n'), cmdqueue=[], completekey='tab', lastcm"
+   "example": "Cmd().onecmd('EOF') | leave self.stdout = StringIO('*** Unknown syntax: EOF\\n'), self.lastcmd = '' | leaves self.stdout = StringIO('*** Unknown syntax: EOF\\n'), self.lastcmd = 'EOF'"
   },
   {
    "function": "cmd.Cmd.print_topics",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.49,
+   "seconds": 3.57,
    "note": "",
    "example": "Cmd().print_topics('', 'e5', b'', 5) | print '\\n\\ne  5\\n\\n' | prints '\\n\\ne  5\\n'"
   },
@@ -1409,7 +1409,7 @@
    "function": "cmd.Cmd.columnize",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 3.29,
+   "seconds": 3.23,
    "note": "",
    "example": "Cmd().columnize('%Sa', 4) | print '%  a\\nS\\n' | prints '%  a\\nS  x\\n'"
   },
@@ -1417,7 +1417,7 @@
    "function": "cmd.Cmd.cmdloop",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.15,
+   "seconds": 3.16,
    "note": "it ran too long on every input",
    "example": ""
   },
@@ -1425,7 +1425,7 @@
    "function": "cmd.Cmd.do_help",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.1,
+   "seconds": 3.05,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1433,7 +1433,7 @@
    "function": "cmd.Cmd.columnize",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 6.69,
+   "seconds": 6.72,
    "note": "",
    "example": "Cmd().columnize('.5') | return None | raises UnboundLocalError: cannot access local variable 'totwidth' where it is not associated with a value"
   },
@@ -1441,7 +1441,7 @@
    "function": "cmd.Cmd.complete",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.59,
+   "seconds": 0.67,
    "note": "",
    "example": "Cmd().complete('', 0) | return 'help' | raises NameError: name 'compfunc' is not defined"
   },
@@ -1449,7 +1449,7 @@
    "function": "cmd.Cmd.columnize",
    "kind": "swapped arguments",
    "status": "same",
-   "seconds": 6.23,
+   "seconds": 6.13,
    "note": "",
    "example": ""
   },
@@ -1457,7 +1457,7 @@
    "function": "cmd.Cmd.complete_help",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.15,
+   "seconds": 3.08,
    "note": "",
    "example": ""
   },
@@ -1465,7 +1465,7 @@
    "function": "cmd.Cmd.complete",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.59,
+   "seconds": 4.57,
    "note": "",
    "example": ""
   },
@@ -1473,7 +1473,7 @@
    "function": "tabnanny._process_tokens",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 3.69,
+   "seconds": 3.61,
    "note": "",
    "example": "_process_tokens([(6, [], b'', [], []), (0, [], b'', [], [])]) | raise IndexError: list index out of range | returns None"
   },
@@ -1489,7 +1489,7 @@
    "function": "tabnanny.check",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 4.56,
+   "seconds": 4.55,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1497,7 +1497,7 @@
    "function": "tabnanny.main",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.04,
+   "seconds": 3.03,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1505,7 +1505,7 @@
    "function": "tabnanny._process_tokens",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.27,
+   "seconds": 2.92,
    "note": "",
    "example": "_process_tokens([('', None, {}, [], True), (5, 'h', '%', 0.0, b'')]) | raise NannyNag: ('%', 'indent not greater e.g. at tab size 1', b'') | raises UnboundLocalError: cannot access local variable 'msg' where it is not associated with a value"
   },
@@ -1513,7 +1513,7 @@
    "function": "tabnanny._process_tokens",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 7.57,
+   "seconds": 7.59,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1529,7 +1529,7 @@
    "function": "tabnanny.check",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 4.55,
+   "seconds": 4.59,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1537,7 +1537,7 @@
    "function": "tabnanny._process_tokens",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.41,
+   "seconds": 0.47,
    "note": "",
    "example": "_process_tokens(['sinde']) | return None | raises NameError: name 'DEDENT' is not defined"
   },
@@ -1545,7 +1545,7 @@
    "function": "tabnanny.NannyNag.get_msg",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.29,
+   "seconds": 0.34,
    "note": "",
    "example": "NannyNag(lineno='', msg=(), line='').get_msg() | return () | returns None"
   },
@@ -1553,7 +1553,7 @@
    "function": "tabnanny.Whitespace.longest_run_of_spaces",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.43,
+   "seconds": 0.56,
    "note": "",
    "example": "Whitespace(ws={}).longest_run_of_spaces() | return 0 | returns None"
   },
@@ -1561,7 +1561,7 @@
    "function": "tabnanny.Whitespace.less",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 1.09,
+   "seconds": 1.44,
    "note": "",
    "example": "Whitespace(ws=()).less(SimpleNamespace(indent_level=lambda *a, **k: 0.0, is_simple=[], longest_run_of_spaces=lambda *a,  | return True | returns None"
   },
@@ -1569,7 +1569,7 @@
    "function": "tabnanny.errprint",
    "kind": "renamed",
    "status": "same",
-   "seconds": 5.97,
+   "seconds": 5.87,
    "note": "",
    "example": ""
   },
@@ -1577,7 +1577,7 @@
    "function": "tabnanny.format_witnesses",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.58,
+   "seconds": 7.61,
    "note": "",
    "example": ""
   },
@@ -1585,7 +1585,7 @@
    "function": "tabnanny.Whitespace.not_equal_witness",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.6,
+   "seconds": 7.67,
    "note": "",
    "example": ""
   },
@@ -1593,7 +1593,7 @@
    "function": "sched.scheduler.run",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.99,
+   "seconds": 3.05,
    "note": "some results differ from run to run, so they were left out",
    "example": "scheduler().run() | return None | raises NameError: name 'lock' is not defined"
   },
@@ -1601,47 +1601,15 @@
    "function": "sched.scheduler.queue",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 1.54,
+   "seconds": 2.28,
    "note": "",
    "example": "scheduler().queue | return [] | returns None"
   },
   {
    "function": "sched.scheduler.run",
    "kind": "forgotten result",
-   "status": "same",
-   "seconds": 14.99,
-   "note": "some results differ from run to run, so they were left out",
-   "example": ""
-  },
-  {
-   "function": "sched.scheduler.run",
-   "kind": "forgotten line",
-   "status": "same",
-   "seconds": 8.34,
-   "note": "some results differ from run to run, so they were left out",
-   "example": ""
-  },
-  {
-   "function": "sched.scheduler.run",
-   "kind": "forgotten line",
-   "status": "changed",
-   "seconds": 1.99,
-   "note": "some results differ from run to run, so they were left out",
-   "example": "scheduler().run() | return None | raises NameError: name 'q' is not defined"
-  },
-  {
-   "function": "sched.scheduler.enterabs",
-   "kind": "swapped arguments",
-   "status": "changed",
-   "seconds": 2.1,
-   "note": "",
-   "example": "scheduler().enterabs((), None, {}) | return Event(time=(), priority=None, sequence=101, action={}, argument=(), kwargs={}) | returns Event(time=None, priority=(), sequence=101, action={}, argument=(), kwargs={})"
-  },
-  {
-   "function": "sched.scheduler.run",
-   "kind": "forgotten line",
    "status": "untested",
-   "seconds": 4.11,
+   "seconds": 3.06,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1649,7 +1617,7 @@
    "function": "sched.scheduler.run",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 4.35,
+   "seconds": 9.13,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -1657,7 +1625,39 @@
    "function": "sched.scheduler.run",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.98,
+   "seconds": 2.9,
+   "note": "some results differ from run to run, so they were left out",
+   "example": "scheduler().run() | return None | raises NameError: name 'q' is not defined"
+  },
+  {
+   "function": "sched.scheduler.enterabs",
+   "kind": "swapped arguments",
+   "status": "changed",
+   "seconds": 3.03,
+   "note": "",
+   "example": "scheduler().enterabs((), None, {}) | return Event(time=(), priority=None, sequence=202, action={}, argument=(), kwargs={}) | returns Event(time=None, priority=(), sequence=202, action={}, argument=(), kwargs={})"
+  },
+  {
+   "function": "sched.scheduler.run",
+   "kind": "forgotten line",
+   "status": "untested",
+   "seconds": 4.54,
+   "note": "no input reached the changed lines",
+   "example": ""
+  },
+  {
+   "function": "sched.scheduler.run",
+   "kind": "forgotten line",
+   "status": "changed",
+   "seconds": 18.54,
+   "note": "some results differ from run to run, so they were left out",
+   "example": "x = scheduler(); x.enter(delay=3, priority=-1.0, action=[], argument=(0,), kwargs=None); x.run(True) | never finish | raises NameError: name 'delay' is not defined"
+  },
+  {
+   "function": "sched.scheduler.run",
+   "kind": "forgotten line",
+   "status": "changed",
+   "seconds": 3.1,
    "note": "some results differ from run to run, so they were left out",
    "example": "scheduler().run() | return None | raises IndexError: list index out of range"
   },
@@ -1665,7 +1665,7 @@
    "function": "sched.scheduler.run",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 1.94,
+   "seconds": 2.92,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -1673,15 +1673,15 @@
    "function": "sched.scheduler.enterabs",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.08,
+   "seconds": 2.85,
    "note": "",
-   "example": "scheduler().enterabs(0, [], 0.0) | return Event(time=0, priority=[], sequence=101, action=0.0, argument=(), kwargs={}) | returns Event(time=0, priority=[], sequence=101, action=0.0, argument=(), kwargs=<object object>)"
+   "example": "scheduler().enterabs(0, [], 0.0) | return Event(time=0, priority=[], sequence=202, action=0.0, argument=(), kwargs={}) | returns Event(time=0, priority=[], sequence=202, action=0.0, argument=(), kwargs=<object object>)"
   },
   {
    "function": "sched.scheduler.empty",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 1.52,
+   "seconds": 2.22,
    "note": "",
    "example": "scheduler().empty() | return True | returns None"
   },
@@ -1689,7 +1689,7 @@
    "function": "sched.scheduler.enter",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.97,
+   "seconds": 2.89,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -1697,7 +1697,7 @@
    "function": "sched.scheduler.enterabs",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.57,
+   "seconds": 4.61,
    "note": "",
    "example": ""
   },
@@ -1705,7 +1705,7 @@
    "function": "sched.scheduler.queue",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.51,
+   "seconds": 2.21,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -1713,7 +1713,7 @@
    "function": "sched.scheduler.run",
    "kind": "renamed",
    "status": "same",
-   "seconds": 1.92,
+   "seconds": 2.87,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   }

@@ -21,19 +21,19 @@
   ],
   "seconds_per_function": 3.0,
   "breaks": 168,
-  "shown": 115,
+  "shown": 114,
   "no_difference_found": 11,
-  "untested": 42,
+  "untested": 43,
   "renames": 51,
   "false_alarms": 0,
-  "median_seconds": 3.04
+  "median_seconds": 3.05
  },
  "rows": [
   {
    "function": "configparser.ExtendedInterpolation.before_set",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 0.92,
+   "seconds": 0.99,
    "note": "",
    "example": "ExtendedInterpolation().before_set({}, False, 0, '') | return '' | raises ValueError: invalid interpolation syntax in '' at position 0"
   },
@@ -41,7 +41,7 @@
    "function": "configparser.RawConfigParser.__len__",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 2.29,
+   "seconds": 2.95,
    "note": "",
    "example": "RawConfigParser().__len__() | return 1 | returns None"
   },
@@ -49,7 +49,7 @@
    "function": "configparser.ConverterMapping.__setitem__",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.14,
+   "seconds": 3.19,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -57,7 +57,7 @@
    "function": "configparser.SectionProxy.__delitem__",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.69,
+   "seconds": 3.51,
    "note": "",
    "example": "SectionProxy(parser=ConfigParser(), name='t').__delitem__([]) | raise KeyError: [] | returns None"
   },
@@ -65,7 +65,7 @@
    "function": "configparser.RawConfigParser._validate_value_types",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 2.19,
+   "seconds": 3.12,
    "note": "",
    "example": "RawConfigParser()._validate_value_types() | return None | raises TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union"
   },
@@ -73,15 +73,15 @@
    "function": "configparser.BasicInterpolation._interpolate_some",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 4.73,
+   "seconds": 4.61,
    "note": "",
-   "example": "BasicInterpolation()._interpolate_some(SimpleNamespace(get=lambda *a, **k: True, optionxform=lambda *a, **k: 0), [], [], | return None | raises NameError: name 'c' is not defined"
+   "example": "BasicInterpolation()._interpolate_some(SimpleNamespace(get=lambda *a, **k: b'', optionxform=lambda *a, **k: None), {}, S | return None | raises NameError: name 'c' is not defined"
   },
   {
    "function": "configparser.RawConfigParser.add_section",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 9.42,
+   "seconds": 9.59,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -89,7 +89,7 @@
    "function": "configparser.ExtendedInterpolation.before_get",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 11.76,
+   "seconds": 12.12,
    "note": "no usable input found (AttributeError: 'bool' object has no attribute 'replace')",
    "example": ""
   },
@@ -97,7 +97,7 @@
    "function": "configparser.RawConfigParser._write_section",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 4.77,
+   "seconds": 4.79,
    "note": "",
    "example": ""
   },
@@ -105,7 +105,7 @@
    "function": "configparser.RawConfigParser._validate_value_types",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 2.03,
+   "seconds": 2.66,
    "note": "",
    "example": "RawConfigParser()._validate_value_types() | return None | raises TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union"
   },
@@ -113,15 +113,15 @@
    "function": "configparser.RawConfigParser.set",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 4.04,
+   "seconds": 4.32,
    "note": "",
-   "example": "RawConfigParser().set(False, '', ' ') | return None | raises NameError: name 'sectdict' is not defined"
+   "example": "ConfigParser(allow_no_value=[0]).set(False, '') | return None | raises NameError: name 'sectdict' is not defined"
   },
   {
    "function": "configparser.RawConfigParser.write",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.86,
+   "seconds": 2.47,
    "note": "",
    "example": "ConfigParser(delimiters=()).write(False) | raise IndexError: tuple index out of range | returns None"
   },
@@ -129,7 +129,7 @@
    "function": "configparser.RawConfigParser.read_string",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.19,
+   "seconds": 3.22,
    "note": "",
    "example": ""
   },
@@ -137,7 +137,7 @@
    "function": "configparser.ExtendedInterpolation.before_get",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 11.31,
+   "seconds": 11.66,
    "note": "no usable input found (AttributeError: 'bool' object has no attribute 'replace')",
    "example": ""
   },
@@ -145,7 +145,7 @@
    "function": "csv.Sniffer._guess_delimiter",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.16,
+   "seconds": 3.32,
    "note": "",
    "example": "Sniffer()._guess_delimiter(',', {}) | return ('', 0) | raises ZeroDivisionError: float division by zero"
   },
@@ -153,7 +153,7 @@
    "function": "csv.Sniffer.has_header",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.9,
+   "seconds": 4.0,
    "note": "",
    "example": "Sniffer().has_header(' \\n: b\\n\\n') | return True | raises IndexError: list index out of range"
   },
@@ -169,7 +169,7 @@
    "function": "csv.Sniffer._guess_delimiter",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.11,
+   "seconds": 3.33,
    "note": "",
    "example": "Sniffer()._guess_delimiter('\u00df', 0) | return ('', 0) | raises NameError: name 'threshold' is not defined"
   },
@@ -177,7 +177,7 @@
    "function": "csv.Sniffer._guess_quote_and_delimiter",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.01,
+   "seconds": 1.19,
    "note": "",
    "example": "Sniffer()._guess_quote_and_delimiter('\"\"', '') | return ('\"', False, '', 0) | raises UnboundLocalError: cannot access local variable 'key' where it is not associated with a value"
   },
@@ -185,7 +185,7 @@
    "function": "csv.Sniffer._guess_quote_and_delimiter",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.01,
+   "seconds": 1.2,
    "note": "",
    "example": "Sniffer()._guess_quote_and_delimiter('\"\"', '') | return ('\"', False, '', 0) | raises NameError: name 'groupindex' is not defined"
   },
@@ -193,7 +193,7 @@
    "function": "csv.Sniffer.has_header",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.32,
+   "seconds": 3.34,
    "note": "",
    "example": "Sniffer().has_header(',') | return True | raises UnboundLocalError: cannot access local variable 'hasHeader' where it is not associated with a value"
   },
@@ -201,7 +201,7 @@
    "function": "csv.DictWriter._dict_to_list",
    "kind": "misspelled text",
    "status": "untested",
-   "seconds": 2.19,
+   "seconds": 2.21,
    "note": "no usable input found (TypeError: argument 1 must have a \"write\" method)",
    "example": ""
   },
@@ -209,7 +209,7 @@
    "function": "csv.Sniffer._guess_quote_and_delimiter",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.01,
+   "seconds": 1.19,
    "note": "",
    "example": "Sniffer()._guess_quote_and_delimiter('\"\"', '') | return ('\"', False, '', 0) | raises ValueError: max() iterable argument is empty"
   },
@@ -225,7 +225,7 @@
    "function": "csv.DictReader.fieldnames",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.41,
+   "seconds": 0.46,
    "note": "",
    "example": "DictReader(f=('',)).fieldnames | return [] | returns None"
   },
@@ -233,7 +233,7 @@
    "function": "csv.DictReader.fieldnames",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.49,
+   "seconds": 0.54,
    "note": "",
    "example": "DictReader(f=('1',)).fieldnames | return ['1'] | fails to be built: TypeError: 'NoneType' object is not iterable"
   },
@@ -241,7 +241,7 @@
    "function": "csv.Sniffer._guess_delimiter",
    "kind": "renamed",
    "status": "same",
-   "seconds": 6.13,
+   "seconds": 6.08,
    "note": "",
    "example": ""
   },
@@ -257,7 +257,7 @@
    "function": "gettext._parse",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.29,
+   "seconds": 1.49,
    "note": "seen by calling c2py, which uses it",
    "example": "c2py('1/3') | return <func> | raises SyntaxError: invalid syntax (<string>, line 5)"
   },
@@ -265,7 +265,7 @@
    "function": "gettext.GNUTranslations.npgettext",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 6.13,
+   "seconds": 6.48,
    "note": "no usable input found (AttributeError: 'GNUTranslations' object has no attribute '_catalog')",
    "example": ""
   },
@@ -273,7 +273,7 @@
    "function": "gettext._expand_lang",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.34,
+   "seconds": 0.37,
    "note": "",
    "example": "_expand_lang('_') | return ['_', ''] | returns ['']"
   },
@@ -281,7 +281,7 @@
    "function": "gettext.GNUTranslations._parse",
    "kind": "swapped arguments",
    "status": "untested",
-   "seconds": 5.45,
+   "seconds": 5.63,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -289,7 +289,7 @@
    "function": "gettext.GNUTranslations.pgettext",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 5.83,
+   "seconds": 6.14,
    "note": "no usable input found (AttributeError: 'GNUTranslations' object has no attribute '_catalog')",
    "example": ""
   },
@@ -297,7 +297,7 @@
    "function": "gettext.find",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 0.66,
+   "seconds": 0.73,
    "note": "",
    "example": "find(0) | return None | raises UnboundLocalError: cannot access local variable 'result' where it is not associated with a value"
   },
@@ -313,7 +313,7 @@
    "function": "gettext.GNUTranslations._parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 5.44,
+   "seconds": 5.64,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -321,7 +321,7 @@
    "function": "gettext._expand_lang",
    "kind": "misspelled text",
    "status": "same",
-   "seconds": 12.15,
+   "seconds": 12.17,
    "note": "",
    "example": ""
   },
@@ -329,7 +329,7 @@
    "function": "gettext.dpgettext",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.38,
+   "seconds": 0.45,
    "note": "",
    "example": "dpgettext(0, 0, '') | return '' | raises NameError: name 't' is not defined"
   },
@@ -337,7 +337,7 @@
    "function": "gettext._expand_lang",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.34,
+   "seconds": 0.38,
    "note": "",
    "example": "_expand_lang('_') | return ['_', ''] | returns ['__', '_']"
   },
@@ -345,7 +345,7 @@
    "function": "gettext.GNUTranslations.gettext",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 8.72,
+   "seconds": 8.95,
    "note": "no usable input found (AttributeError: 'GNUTranslations' object has no attribute '_catalog')",
    "example": ""
   },
@@ -353,7 +353,7 @@
    "function": "gettext.GNUTranslations.gettext",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 8.7,
+   "seconds": 9.08,
    "note": "no usable input found (AttributeError: 'GNUTranslations' object has no attribute '_catalog')",
    "example": ""
   },
@@ -361,7 +361,7 @@
    "function": "gettext._expand_lang",
    "kind": "renamed",
    "status": "same",
-   "seconds": 12.17,
+   "seconds": 12.16,
    "note": "",
    "example": ""
   },
@@ -369,7 +369,7 @@
    "function": "gettext.c2py",
    "kind": "renamed",
    "status": "same",
-   "seconds": 5.45,
+   "seconds": 5.67,
    "note": "",
    "example": ""
   },
@@ -377,7 +377,7 @@
    "function": "gettext.GNUTranslations.pgettext",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 5.85,
+   "seconds": 6.23,
    "note": "no usable input found (AttributeError: 'GNUTranslations' object has no attribute '_catalog')",
    "example": ""
   },
@@ -385,7 +385,7 @@
    "function": "mimetypes.MimeTypes.read_windows_registry",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 12.29,
+   "seconds": 12.21,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -393,15 +393,15 @@
    "function": "mimetypes.MimeTypes.guess_file_type",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 9.2,
-   "note": "15 of 675 inputs were stopped because of an open file number",
+   "seconds": 9.49,
+   "note": "13 of 495 inputs were stopped because of an open file number",
    "example": ""
   },
   {
    "function": "mimetypes.MimeTypes._read_windows_registry",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 10.18,
+   "seconds": 10.52,
    "note": "no usable input found",
    "example": ""
   },
@@ -409,7 +409,7 @@
    "function": "mimetypes.read_mime_types",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.05,
+   "seconds": 3.0,
    "note": "",
    "example": "read_mime_types(a_file('')) | return {'.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/m | raises NameError: name 'db' is not defined"
   },
@@ -417,15 +417,15 @@
    "function": "mimetypes.add_type",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.34,
+   "seconds": 0.39,
    "note": "",
-   "example": "add_type(1, 1.5) | return None | raises AttributeError: 'NoneType' object has no attribute 'add_type'"
+   "example": "add_type({}, 0) | return None | raises AttributeError: 'NoneType' object has no attribute 'add_type'"
   },
   {
    "function": "mimetypes.read_mime_types",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.24,
+   "seconds": 3.27,
    "note": "",
    "example": "read_mime_types(a_file('a b')) | return {'.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/m | returns {'.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/"
   },
@@ -433,15 +433,15 @@
    "function": "mimetypes.MimeTypes._guess_file_type",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 5.42,
-   "note": "seen by calling MimeTypes.guess_type, which uses it",
-   "example": "MimeTypes().guess_type(b'', None) | return (None, None) | returns None"
+   "seconds": 3.34,
+   "note": "",
+   "example": "MimeTypes()._guess_file_type('-1', None, lambda *a: a[0] if a else None) | return (None, None) | returns None"
   },
   {
    "function": "mimetypes.MimeTypes.read_windows_registry",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 12.29,
+   "seconds": 12.19,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -449,8 +449,8 @@
    "function": "mimetypes.MimeTypes.read_windows_registry",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 12.29,
-   "note": "27 of 715 inputs were stopped because of an open file number",
+   "seconds": 12.33,
+   "note": "23 of 505 inputs were stopped because of an open file number",
    "example": ""
   },
   {
@@ -465,7 +465,7 @@
    "function": "mimetypes.read_mime_types",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.68,
+   "seconds": 2.67,
    "note": "",
    "example": "read_mime_types('') | return None | raises NameError: name 'f' is not defined"
   },
@@ -473,7 +473,7 @@
    "function": "mimetypes.guess_all_extensions",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.3,
+   "seconds": 0.35,
    "note": "",
    "example": "guess_all_extensions('') | return [] | raises AttributeError: 'NoneType' object has no attribute 'guess_all_extensions'"
   },
@@ -481,24 +481,24 @@
    "function": "mimetypes.MimeTypes.guess_type",
    "kind": "renamed",
    "status": "same",
-   "seconds": 6.11,
-   "note": "37 of 735 inputs were stopped because of an open file number",
+   "seconds": 6.18,
+   "note": "29 of 535 inputs were stopped because of an open file number",
    "example": ""
   },
   {
    "function": "mimetypes.init",
    "kind": "renamed",
    "status": "same",
-   "seconds": 12.13,
-   "note": "",
+   "seconds": 12.21,
+   "note": "12 of 785 inputs were stopped because of an open file number",
    "example": ""
   },
   {
    "function": "mimetypes.MimeTypes.readfp",
    "kind": "renamed",
    "status": "same",
-   "seconds": 12.31,
-   "note": "21 of 675 inputs were stopped because of an open file number",
+   "seconds": 12.16,
+   "note": "13 of 445 inputs were stopped because of an open file number",
    "example": ""
   },
   {
@@ -513,7 +513,7 @@
    "function": "netrc.netrc._parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.11,
+   "seconds": 3.05,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -521,7 +521,7 @@
    "function": "netrc.netrc._parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 2.17,
+   "seconds": 2.65,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -529,7 +529,7 @@
    "function": "netrc._netrclex.get_token",
    "kind": "misspelled text",
    "status": "untested",
-   "seconds": 4.54,
+   "seconds": 4.55,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -537,7 +537,7 @@
    "function": "netrc.netrc._parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 2.01,
+   "seconds": 2.39,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -545,7 +545,7 @@
    "function": "netrc.netrc._parse",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 1.97,
+   "seconds": 3.04,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -553,7 +553,7 @@
    "function": "netrc.netrc.__repr__",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.96,
+   "seconds": 1.27,
    "note": "",
    "example": "netrc(file=a_file('machine c')).__repr__() | return 'machine c\\n\\tlogin \\n\\tpassword \\n' | raises NameError: name 'attrs' is not defined"
   },
@@ -561,7 +561,7 @@
    "function": "netrc.netrc._parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 2.15,
+   "seconds": 2.5,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -577,7 +577,7 @@
    "function": "netrc.netrc._parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 2.01,
+   "seconds": 2.32,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -585,15 +585,15 @@
    "function": "netrc.netrc._security_check",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.83,
+   "seconds": 1.05,
    "note": "",
-   "example": "netrc(file=a_file(''))._security_check(SimpleNamespace(fileno=lambda *a, **k: 0), [0.0], '') | raise NetrcParseError: ~/.netrc access too permissive: access permissions must restrict access to only the owner (None,  | returns None"
+   "example": "netrc(file=a_file(''))._security_check(SimpleNamespace(fileno=lambda *a, **k: 9), 'A', '') | raise OSError: [Errno 9] Bad file descriptor | returns None"
   },
   {
    "function": "netrc.netrc._parse",
    "kind": "forgotten else",
    "status": "untested",
-   "seconds": 1.95,
+   "seconds": 2.29,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -602,7 +602,7 @@
    "kind": "renamed",
    "status": "same",
    "seconds": 4.55,
-   "note": "11 of 8875 inputs were stopped because of an open file number",
+   "note": "14 of 7195 inputs were stopped because of an open file number",
    "example": ""
   },
   {
@@ -610,14 +610,14 @@
    "kind": "renamed",
    "status": "same",
    "seconds": 3.04,
-   "note": "15 of 12915 inputs were stopped because of an open file number",
+   "note": "13 of 10315 inputs were stopped because of an open file number",
    "example": ""
   },
   {
    "function": "netrc.netrc._parse",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 2.01,
+   "seconds": 2.31,
    "note": "it would touch the outside world (an open file number)",
    "example": ""
   },
@@ -625,7 +625,7 @@
    "function": "netrc._netrclex.get_token",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 4.54,
+   "seconds": 4.55,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -633,7 +633,7 @@
    "function": "pprint.PrettyPrinter._format_items",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.53,
+   "seconds": 2.52,
    "note": "",
    "example": "PrettyPrinter()._format_items([0], io.StringIO(''), 79, 0, [], []) | return None | raises UnboundLocalError: cannot access local variable 'last' where it is not associated with a value"
   },
@@ -641,28 +641,12 @@
    "function": "pprint.PrettyPrinter._format_namespace_items",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.4,
+   "seconds": 3.25,
    "note": "",
-   "example": "PrettyPrinter()._format_namespace_items(({'a,b': 0, ',\\n': 0}, {'a,b': 0, ',\\n': 0}), io.StringIO(''), 0, True, [], 0) | leave stream = StringIO(\"a,b=',\\\\n',\\na,b=',\\\\n'\") | leaves stream = StringIO(\"a,b=',\\\\n'a,b=',\\\\n'\")"
+   "example": "PrettyPrinter()._format_namespace_items({'4f': 0.0, '.': []}, io.StringIO(''), 0, None, [], 0) | raise ValueError: not enough values to unpack (expected 2, got 1) | raises ValueError: not enough values to unpack (expected 2, got 1)"
   },
   {
    "function": "pprint.PrettyPrinter._pprint_counter",
-   "kind": "forgotten line",
-   "status": "untested",
-   "seconds": 3.1,
-   "note": "no input reached the changed lines",
-   "example": ""
-  },
-  {
-   "function": "pprint.PrettyPrinter.pprint",
-   "kind": "forgotten line",
-   "status": "changed",
-   "seconds": 0.59,
-   "note": "",
-   "example": "PrettyPrinter().pprint(None) | print 'None\\n' | prints '\\n'"
-  },
-  {
-   "function": "pprint.PrettyPrinter._pprint_default_dict",
    "kind": "forgotten line",
    "status": "untested",
    "seconds": 3.11,
@@ -670,10 +654,26 @@
    "example": ""
   },
   {
+   "function": "pprint.PrettyPrinter.pprint",
+   "kind": "forgotten line",
+   "status": "changed",
+   "seconds": 0.7,
+   "note": "",
+   "example": "PrettyPrinter().pprint(None) | print 'None\\n' | prints '\\n'"
+  },
+  {
+   "function": "pprint.PrettyPrinter._pprint_default_dict",
+   "kind": "forgotten line",
+   "status": "untested",
+   "seconds": 3.12,
+   "note": "no input reached the changed lines",
+   "example": ""
+  },
+  {
    "function": "pprint.PrettyPrinter.isrecursive",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.47,
+   "seconds": 0.65,
    "note": "",
    "example": "PrettyPrinter().isrecursive(0.0) | return False | returns None"
   },
@@ -681,7 +681,7 @@
    "function": "pprint.PrettyPrinter._pprint_mappingproxy",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.21,
+   "seconds": 2.82,
    "note": "",
    "example": "PrettyPrinter()._pprint_mappingproxy([0], io.StringIO(''), 0, 64, {}, 0) | leave stream = StringIO('mappingproxy([0])') | leaves stream = StringIO('mappingproxy([0]')"
   },
@@ -689,15 +689,15 @@
    "function": "pprint.PrettyPrinter._safe_repr",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 4.89,
-   "note": "some results differ from run to run, so they were left out",
+   "seconds": 3.39,
+   "note": "",
    "example": "PrettyPrinter()._safe_repr((), b'', 0.0, 0) | return ('()', True, False) | returns None"
   },
   {
    "function": "pprint.PrettyPrinter._safe_repr",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.08,
+   "seconds": 2.27,
    "note": "some results differ from run to run, so they were left out",
    "example": "x = PrettyPrinter(); x.pprint(object=[0]); x._safe_repr('', 0, 0.0, 0) | return (\"''\", True, False) | fails to be built: UnboundLocalError: cannot access local variable 'append' where it is not associated with a value"
   },
@@ -705,7 +705,7 @@
    "function": "pprint.PrettyPrinter._safe_repr",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 4.06,
+   "seconds": 3.84,
    "note": "some results differ from run to run, so they were left out",
    "example": "x = PrettyPrinter(); x.pformat(object={'()': 0}); x._safe_repr('', {}, 0.0, 0) | return (\"''\", True, False) | fails to be built: UnboundLocalError: cannot access local variable 'append' where it is not associated with a value"
   },
@@ -713,15 +713,15 @@
    "function": "pprint.PrettyPrinter._safe_repr",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 4.09,
-   "note": "some results differ from run to run, so they were left out",
-   "example": "PrettyPrinter()._safe_repr({'4f': True}, {}, None, 0) | return (\"{'4f': True}\", True, False) | raises UnboundLocalError: cannot access local variable 'objid' where it is not associated with a value"
+   "seconds": 4.02,
+   "note": "",
+   "example": "PrettyPrinter()._safe_repr({'[ \u65e5\u672c': False}, [], 1.0, 1) | return ('{...}', False, False) | raises UnboundLocalError: cannot access local variable 'objid' where it is not associated with a value"
   },
   {
    "function": "pprint.PrettyPrinter._safe_repr",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.38,
+   "seconds": 3.47,
    "note": "some results differ from run to run, so they were left out",
    "example": "x = PrettyPrinter(); x.pprint(object=[0]); x._safe_repr('', 0, 0.0, 0) | return (\"''\", True, False) | fails to be built: NameError: name 'orepr' is not defined"
   },
@@ -729,7 +729,7 @@
    "function": "pprint._wrap_bytes_repr",
    "kind": "renamed",
    "status": "same",
-   "seconds": 6.14,
+   "seconds": 6.13,
    "note": "",
    "example": ""
   },
@@ -745,7 +745,7 @@
    "function": "pprint.PrettyPrinter._pprint_dict",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.63,
+   "seconds": 4.65,
    "note": "",
    "example": ""
   },
@@ -753,7 +753,7 @@
    "function": "pprint.pprint",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.62,
+   "seconds": 4.82,
    "note": "",
    "example": ""
   },
@@ -761,7 +761,7 @@
    "function": "pprint.PrettyPrinter._format",
    "kind": "renamed",
    "status": "same",
-   "seconds": 12.33,
+   "seconds": 12.51,
    "note": "",
    "example": ""
   },
@@ -769,7 +769,7 @@
    "function": "reprlib.Repr._repr_iterable",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 2.25,
+   "seconds": 3.3,
    "note": "",
    "example": "Repr()._repr_iterable([], 0, None, [], 0) | return 'None[]' | returns None"
   },
@@ -777,7 +777,7 @@
    "function": "reprlib.Repr.repr_dict",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 2.08,
+   "seconds": 3.44,
    "note": "",
    "example": "Repr(maxlong=0).repr_dict({'39': 0}, 1) | return \"{'39': ...}\" | returns '{...: ...}'"
   },
@@ -785,7 +785,7 @@
    "function": "reprlib.Repr.repr_instance",
    "kind": "forgotten result",
    "status": "untested",
-   "seconds": 12.15,
+   "seconds": 12.48,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -793,7 +793,7 @@
    "function": "reprlib.Repr.repr_dict",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.61,
+   "seconds": 2.27,
    "note": "",
    "example": "Repr().repr_dict([False], 0.0) | return '{...}' | returns '{False: False}'"
   },
@@ -801,7 +801,7 @@
    "function": "reprlib.Repr.repr_dict",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.33,
+   "seconds": 3.32,
    "note": "",
    "example": "Repr().repr_dict({'%': True}, 1) | return \"{'%': True}\" | raises NameError: name 'repr1' is not defined"
   },
@@ -809,7 +809,7 @@
    "function": "reprlib.Repr.repr_int",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.75,
+   "seconds": 0.96,
    "note": "",
    "example": "x = Repr(maxlong=True); x.repr(x=-1); x.repr_int(10, 0) | return '...' | fails to be built: NameError: name 'j' is not defined"
   },
@@ -817,7 +817,7 @@
    "function": "reprlib.Repr.repr_list",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 1.37,
+   "seconds": 1.9,
    "note": "",
    "example": "Repr().repr_list([0], 0) | return '[...]' | raises TypeError: object of type 'int' has no len()"
   },
@@ -825,7 +825,7 @@
    "function": "reprlib.recursive_repr",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 1.98,
+   "seconds": 2.36,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -833,7 +833,7 @@
    "function": "reprlib.Repr.repr_dict",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 3.34,
+   "seconds": 3.79,
    "note": "",
    "example": "Repr(maxlong=0).repr_dict([0], 1) | return '{...: ...}' | returns None"
   },
@@ -841,7 +841,7 @@
    "function": "reprlib.Repr.repr1",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.89,
+   "seconds": 1.27,
    "note": "",
    "example": "Repr().repr1([0], 0) | return '[...]' | returns '[0]'"
   },
@@ -849,7 +849,7 @@
    "function": "reprlib.Repr.repr_instance",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 4.67,
+   "seconds": 4.69,
    "note": "seen by calling Repr.repr1, which uses it",
    "example": "Repr(maxother=3.0).repr1(None, 0) | return '...' | raises TypeError: slice indices must be integers or None or have an __index__ method"
   },
@@ -857,7 +857,7 @@
    "function": "reprlib.Repr._join",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 1.6,
+   "seconds": 2.17,
    "note": "",
    "example": "x = Repr(indent=True); x.repr(x=[0]); x._join([], 0.0) | return '' | fails to be built: TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union"
   },
@@ -873,15 +873,15 @@
    "function": "reprlib.Repr.repr_array",
    "kind": "renamed",
    "status": "untested",
-   "seconds": 2.53,
-   "note": "no usable input found (TypeError: object of type 'float' has no len())",
+   "seconds": 3.05,
+   "note": "no usable input found (TypeError: object of type 'int' has no len())",
    "example": ""
   },
   {
    "function": "email.utils.getaddresses",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.35,
+   "seconds": 0.39,
    "note": "",
    "example": "getaddresses([]) | return [] | raises UnboundLocalError: cannot access local variable 'n' where it is not associated with a value"
   },
@@ -889,7 +889,7 @@
    "function": "email.utils.parseaddr",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.31,
+   "seconds": 0.35,
    "note": "",
    "example": "parseaddr('') | return ('', '') | raises UnboundLocalError: cannot access local variable 'addrs' where it is not associated with a value"
   },
@@ -897,15 +897,15 @@
    "function": "email.utils.format_datetime",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 3.26,
+   "seconds": 3.28,
    "note": "seen by calling formatdate, which uses it",
-   "example": "formatdate() | return 'Tue, 29 Dec 2026 20:21:11 -0000' | returns 'Tue, 29 Dec 2026 20:21:11 -0000x'"
+   "example": "formatdate() | return 'Tue, 29 Dec 2026 23:00:39 -0000' | returns 'Tue, 29 Dec 2026 23:00:39 -0000x'"
   },
   {
    "function": "email.utils.parsedate_to_datetime",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.62,
+   "seconds": 0.75,
    "note": "",
    "example": "parsedate_to_datetime('1 Jan 4 0:0') | return datetime.datetime(2004, 1, 1, 0, 0) | returns None"
   },
@@ -913,31 +913,31 @@
    "function": "email.utils.formatdate",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 0.3,
+   "seconds": 0.35,
    "note": "",
-   "example": "formatdate() | return 'Tue, 29 Dec 2026 20:21:08 -0000' | raises TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'float'"
+   "example": "formatdate() | return 'Tue, 29 Dec 2026 23:00:37 -0000' | raises TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'float'"
   },
   {
    "function": "email.utils.make_msgid",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.31,
+   "seconds": 0.37,
    "note": "",
-   "example": "make_msgid() | return '<179857566900.14429.7106521602475165645@localhost>' | raises NameError: name 'timeval' is not defined"
+   "example": "make_msgid() | return '<179858523772.29687.7106521602475165645@localhost>' | raises NameError: name 'timeval' is not defined"
   },
   {
    "function": "email.utils.formatdate",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.31,
+   "seconds": 0.32,
    "note": "some results differ from run to run, so they were left out",
-   "example": "formatdate(localtime=True, usegmt=1) | return 'Tue, 29 Dec 2026 20:21:09 +0000' | returns 'Tue, 29 Dec 2026 20:21:09 GMT'"
+   "example": "formatdate(localtime=True, usegmt=1) | return 'Tue, 29 Dec 2026 23:00:38 +0000' | returns 'Tue, 29 Dec 2026 23:00:38 GMT'"
   },
   {
    "function": "email.utils._has_surrogates",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 2.07,
+   "seconds": 2.91,
    "note": "",
    "example": ""
   },
@@ -945,7 +945,7 @@
    "function": "email.utils.parseaddr",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 3.07,
+   "seconds": 3.06,
    "note": "",
    "example": "parseaddr(0) | return ('', '') | returns None"
   },
@@ -953,7 +953,7 @@
    "function": "email.utils.parseaddr",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 1.25,
+   "seconds": 1.41,
    "note": "",
    "example": "parseaddr('') | return ('', '') | returns None"
   },
@@ -961,7 +961,7 @@
    "function": "email.utils.encode_rfc2231",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.25,
+   "seconds": 0.32,
    "note": "",
    "example": "encode_rfc2231('') | return '' | returns None"
   },
@@ -969,7 +969,7 @@
    "function": "email.utils.collapse_rfc2231_value",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.77,
+   "seconds": 1.1,
    "note": "",
    "example": "collapse_rfc2231_value(('', [], 'ab')) | return 'ab' | returns None"
   },
@@ -977,7 +977,7 @@
    "function": "email.utils.collapse_rfc2231_value",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.05,
+   "seconds": 3.08,
    "note": "",
    "example": ""
   },
@@ -985,7 +985,7 @@
    "function": "email.utils.formatdate",
    "kind": "renamed",
    "status": "same",
-   "seconds": 0.31,
+   "seconds": 1.05,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -993,7 +993,7 @@
    "function": "email.utils.parseaddr",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.05,
+   "seconds": 3.06,
    "note": "",
    "example": ""
   },
@@ -1009,7 +1009,7 @@
    "function": "email.utils.getaddresses",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.05,
+   "seconds": 3.06,
    "note": "",
    "example": ""
   },
@@ -1017,7 +1017,7 @@
    "function": "http.cookies.BaseCookie.js_output",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.61,
+   "seconds": 0.84,
    "note": "",
    "example": "SimpleCookie(input={'.': ''}).js_output() | return '\\n        <script type=\"text/javascript\">\\n        <!-- begin hiding\\n        document.cookie = decodeURICompone | returns ''"
   },
@@ -1025,7 +1025,7 @@
    "function": "http.cookies.SimpleCookie.value_encode",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.64,
+   "seconds": 0.9,
    "note": "",
    "example": "SimpleCookie().value_encode(0) | return ('0', '0') | returns None"
   },
@@ -1033,7 +1033,7 @@
    "function": "http.cookies.Morsel.copy",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.55,
+   "seconds": 0.75,
    "note": "",
    "example": "Morsel().copy() | return Morsel({'expires': '', 'path': '', 'comment': '', 'domain': '', 'max-age': '', 'secure': '', 'httponly': '', 'ver | raises NameError: name 'morsel' is not defined"
   },
@@ -1041,7 +1041,7 @@
    "function": "http.cookies.Morsel.value",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.44,
+   "seconds": 0.59,
    "note": "",
    "example": "x = Morsel(); x.set(key='A', val={}, coded_val=None); x.value | return {} | returns None"
   },
@@ -1049,7 +1049,7 @@
    "function": "http.cookies.BaseCookie.js_output",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.6,
+   "seconds": 0.73,
    "note": "",
    "example": "BaseCookie().js_output() | return '' | returns None"
   },
@@ -1057,7 +1057,7 @@
    "function": "http.cookies.Morsel.set",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.81,
+   "seconds": 1.07,
    "note": "",
    "example": "Morsel().set('', None, 0) | raise CookieError: Illegal key '' | returns None"
   },
@@ -1065,7 +1065,7 @@
    "function": "http.cookies._unquote_replace",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.28,
+   "seconds": 0.34,
    "note": "",
    "example": "_unquote_replace([0, 0, 0]) | return 0 | returns None"
   },
@@ -1073,7 +1073,7 @@
    "function": "http.cookies._unquote",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 1.5,
+   "seconds": 1.85,
    "note": "",
    "example": "_unquote('\"\"') | return '' | returns '\"\"'"
   },
@@ -1081,15 +1081,15 @@
    "function": "http.cookies._getdate",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.27,
+   "seconds": 0.32,
    "note": "",
-   "example": "_getdate() | return 'Tue, 29 Dec 2026 20:21:16 GMT' | returns None"
+   "example": "_getdate() | return 'Tue, 29 Dec 2026 23:00:46 GMT' | returns None"
   },
   {
    "function": "http.cookies._quote",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.17,
+   "seconds": 0.2,
    "note": "",
    "example": "_quote('') | return '\"\"' | returns None"
   },
@@ -1097,7 +1097,7 @@
    "function": "http.cookies.Morsel.OutputString",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 1.56,
+   "seconds": 2.06,
    "note": "",
    "example": "x = Morsel(); x.update(values={'COMMENT': []}); x.OutputString('comment') | return 'None=None; Comment=[]' | raises TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union"
   },
@@ -1105,7 +1105,7 @@
    "function": "http.cookies._quote",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.17,
+   "seconds": 0.19,
    "note": "",
    "example": "_quote('a') | return 'a' | returns None"
   },
@@ -1113,7 +1113,7 @@
    "function": "http.cookies.BaseCookie.__setitem__",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.41,
+   "seconds": 7.49,
    "note": "",
    "example": ""
   },
@@ -1121,7 +1121,7 @@
    "function": "http.cookies.SimpleCookie.value_encode",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.5,
+   "seconds": 8.17,
    "note": "",
    "example": ""
   },
@@ -1129,7 +1129,7 @@
    "function": "http.cookies.BaseCookie.load",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.06,
+   "seconds": 3.05,
    "note": "",
    "example": ""
   },
@@ -1145,7 +1145,7 @@
    "function": "urllib.robotparser.RobotFileParser.parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 10.1,
+   "seconds": 10.56,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1153,7 +1153,7 @@
    "function": "urllib.robotparser.RobotFileParser.can_fetch",
    "kind": "forgotten line",
    "status": "same",
-   "seconds": 3.07,
+   "seconds": 3.06,
    "note": "",
    "example": ""
   },
@@ -1161,23 +1161,23 @@
    "function": "urllib.robotparser.RobotFileParser._find_entry",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 7.59,
-   "note": "it would touch the outside world (socket.getaddrinfo)",
+   "seconds": 7.6,
+   "note": "no input reached the changed lines",
    "example": ""
   },
   {
    "function": "urllib.robotparser.RobotFileParser._add_entry",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 1.16,
-   "note": "some results differ from run to run, so they were left out",
-   "example": "RobotFileParser()._add_entry(SimpleNamespace(delay={}, req_rate='', rulelines=True, useragents=['\u65e5\u672c', '\u65e5\u672c'])) | leave self = RobotFileParser(entries=[SimpleNamespace(delay={}, req_rate='', rulelines=True, useragents=['\u65e5\u672c', '\u65e5\u672c'])],  | leaves self = RobotFileParser(entries=[SimpleNamespace(delay={}, req_rate='', rulelines=True, useragents=['\u65e5\u672c', '\u65e5\u672c'])],"
+   "seconds": 1.5,
+   "note": "",
+   "example": "RobotFileParser()._add_entry(SimpleNamespace(delay={}, req_rate='', rulelines=True, useragents=['\u65e5\u672c', '\u65e5\u672c'])) | leave self.entries = [SimpleNamespace(delay={}, req_rate='', rulelines=True, useragents=['\u65e5\u672c', '\u65e5\u672c'])], self.groups = {' | leaves self.entries = [SimpleNamespace(delay={}, req_rate='', rulelines=True, useragents=['\u65e5\u672c', '\u65e5\u672c'])], self.groups = {"
   },
   {
    "function": "urllib.robotparser.RobotFileParser.parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 10.1,
+   "seconds": 10.58,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1185,7 +1185,7 @@
    "function": "urllib.robotparser.RobotFileParser.parse",
    "kind": "forgotten else",
    "status": "same",
-   "seconds": 9.93,
+   "seconds": 10.31,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -1193,7 +1193,7 @@
    "function": "urllib.robotparser.RobotFileParser.parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 10.11,
+   "seconds": 10.55,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1209,7 +1209,7 @@
    "function": "urllib.robotparser.RobotFileParser.parse",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 10.11,
+   "seconds": 11.24,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1217,7 +1217,7 @@
    "function": "urllib.robotparser.normalize_uri",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.2,
+   "seconds": 0.23,
    "note": "",
    "example": "normalize_uri('?') | return '?' | returns ''"
   },
@@ -1225,7 +1225,7 @@
    "function": "urllib.robotparser.RobotFileParser.parse",
    "kind": "misspelled text",
    "status": "same",
-   "seconds": 10.66,
+   "seconds": 11.45,
    "note": "some results differ from run to run, so they were left out",
    "example": ""
   },
@@ -1233,7 +1233,7 @@
    "function": "urllib.robotparser.translate_pattern",
    "kind": "renamed",
    "status": "same",
-   "seconds": 2.35,
+   "seconds": 2.7,
    "note": "",
    "example": ""
   },
@@ -1242,7 +1242,7 @@
    "kind": "renamed",
    "status": "same",
    "seconds": 3.06,
-   "note": "1 of 14435 inputs were stopped because of socket.getaddrinfo",
+   "note": "",
    "example": ""
   },
   {
@@ -1257,7 +1257,7 @@
    "function": "urllib.robotparser.Entry.applies_to",
    "kind": "renamed",
    "status": "same",
-   "seconds": 12.13,
+   "seconds": 12.18,
    "note": "",
    "example": ""
   },
@@ -1265,7 +1265,7 @@
    "function": "urllib.robotparser.normalize",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.07,
+   "seconds": 7.24,
    "note": "",
    "example": ""
   },
@@ -1273,7 +1273,7 @@
    "function": "json.decoder.JSONObject",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.46,
+   "seconds": 3.33,
    "note": "",
    "example": "JSONObject(('', 0), [], lambda *a: len(a), 0.0, lambda *a: str(a[0]) if a else '', _ws={}) | raise JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 1 (char 0) | raises ValueError: end is out of bounds"
   },
@@ -1281,7 +1281,7 @@
    "function": "json.decoder._decode_uXXXX",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.26,
+   "seconds": 0.44,
    "note": "",
    "example": "_decode_uXXXX('', 0) | raise JSONDecodeError: Invalid \\uXXXX escape: line 1 column 1 (char 0) | returns None"
   },
@@ -1289,7 +1289,7 @@
    "function": "json.decoder.JSONObject",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 3.13,
+   "seconds": 3.31,
    "note": "",
    "example": "JSONObject(('', 0), [], lambda *a: len(a), 0.0, lambda *a: str(a[0]) if a else '', _ws={}) | raise JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 1 (char 0) | raises ValueError: end is out of bounds"
   },
@@ -1297,7 +1297,7 @@
    "function": "json.decoder.py_scanstring",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.74,
+   "seconds": 1.39,
    "note": "",
    "example": "py_scanstring('d7ff1\\\\u7ffa-\"', 5) | return ('\u7ffa-', 13) | raises JSONDecodeError: Invalid control character '\\\\' at: line 1 column 6 (char 5)"
   },
@@ -1305,7 +1305,7 @@
    "function": "json.decoder._decode_uXXXX",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 0.28,
+   "seconds": 0.3,
    "note": "",
    "example": "_decode_uXXXX('bff0a', 0) | return 65290 | raises TypeError: 'str' object cannot be interpreted as an integer"
   },
@@ -1313,7 +1313,7 @@
    "function": "json.decoder.JSONDecoder.raw_decode",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.76,
+   "seconds": 1.12,
    "note": "",
    "example": "JSONDecoder().raw_decode('') | raise JSONDecodeError: Expecting value: line 1 column 1 (char 0) | raises UnboundLocalError: cannot access local variable 'obj' where it is not associated with a value"
   },
@@ -1321,7 +1321,7 @@
    "function": "json.decoder.py_scanstring",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.4,
+   "seconds": 1.61,
    "note": "",
    "example": "py_scanstring(' \\\\U', 0) | raise JSONDecodeError: Invalid \\escape: 'U': line 1 column 3 (char 2) | raises UnboundLocalError: cannot access local variable 'msg' where it is not associated with a value"
   },
@@ -1329,7 +1329,7 @@
    "function": "json.decoder.JSONObject",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.04,
+   "seconds": 3.09,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1337,7 +1337,7 @@
    "function": "json.decoder.JSONDecoder.decode",
    "kind": "swapped arguments",
    "status": "changed",
-   "seconds": 1.18,
+   "seconds": 2.69,
    "note": "",
    "example": "JSONDecoder().decode('true') | return True | raises TypeError: 'str' object cannot be interpreted as an integer"
   },
@@ -1345,7 +1345,7 @@
    "function": "json.decoder.JSONObject",
    "kind": "swapped arguments",
    "status": "untested",
-   "seconds": 3.06,
+   "seconds": 3.05,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1361,7 +1361,7 @@
    "function": "json.decoder.JSONObject",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 3.05,
+   "seconds": 3.1,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1369,7 +1369,7 @@
    "function": "json.decoder.JSONArray",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.04,
+   "seconds": 3.06,
    "note": "",
    "example": ""
   },
@@ -1385,7 +1385,7 @@
    "function": "json.decoder.JSONDecoder.raw_decode",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.55,
+   "seconds": 4.56,
    "note": "",
    "example": ""
   },
@@ -1393,7 +1393,7 @@
    "function": "json.decoder.JSONObject",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.05,
+   "seconds": 3.06,
    "note": "",
    "example": ""
   },
@@ -1401,23 +1401,23 @@
    "function": "json.decoder.py_scanstring",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.05,
+   "seconds": 3.07,
    "note": "",
    "example": ""
   },
   {
    "function": "_pydatetime.time.tzname",
    "kind": "forgotten result",
-   "status": "changed",
-   "seconds": 3.42,
-   "note": "",
-   "example": "time(tzinfo=timezone(offset=timedelta(), name='')).tzname() | return '' | returns None"
+   "status": "untested",
+   "seconds": 11.96,
+   "note": "no input reached the changed lines",
+   "example": ""
   },
   {
    "function": "_pydatetime.datetime.__hash__",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 0.97,
+   "seconds": 0.99,
    "note": "no usable input found (TypeError: offset must be a timedelta)",
    "example": ""
   },
@@ -1425,7 +1425,7 @@
    "function": "_pydatetime.tzinfo.fromutc",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 11.0,
+   "seconds": 11.38,
    "note": "no usable input found (TypeError: 'NoneType' object cannot be interpreted as an integer)",
    "example": ""
   },
@@ -1433,7 +1433,7 @@
    "function": "_pydatetime.datetime.hour",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 6.05,
+   "seconds": 5.81,
    "note": "seen by calling datetime.timetuple, which uses it",
    "example": "datetime(year=1, month=1, day=1).timetuple() | return time.struct_time(tm_year=1, tm_mon=1, tm_mday=1, tm_hour=0, tm_min=0, tm_sec=0, tm_wday=0, tm_yday=1, tm_isdst=-1 | returns time.struct_time(tm_year=1, tm_mon=1, tm_mday=1, tm_hour=None, tm_min=0, tm_sec=0, tm_wday=0, tm_yday=1, tm_isds"
   },
@@ -1441,7 +1441,7 @@
    "function": "_pydatetime._wrap_strftime",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 9.53,
+   "seconds": 9.78,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1449,7 +1449,7 @@
    "function": "_pydatetime.date.__add__",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 2.57,
+   "seconds": 3.28,
    "note": "",
    "example": "date(year=1, month=1, day=1).__add__(timedelta()) | return date(_year=1, _month=1, _day=1, _hashcode=-1) | returns NotImplemented"
   },
@@ -1457,7 +1457,7 @@
    "function": "_pydatetime._isoweek_to_gregorian",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.79,
+   "seconds": 1.08,
    "note": "",
    "example": "_isoweek_to_gregorian(2, 1, 0) | raise ValueError: Invalid weekday: 0 (range is [1, 7]) | returns (1, 12, 30)"
   },
@@ -1465,7 +1465,7 @@
    "function": "_pydatetime.timedelta.__mul__",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 1.54,
+   "seconds": 2.04,
    "note": "",
    "example": "timedelta().__mul__('') | return NotImplemented | returns None"
   },
@@ -1473,7 +1473,7 @@
    "function": "_pydatetime._wrap_strftime",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 5.27,
+   "seconds": 5.31,
    "note": "seen by calling date.strftime, which uses it",
    "example": "date(year=1, month=1, day=1).strftime('%A') | return 'Monday' | returns ''"
   },
@@ -1481,7 +1481,7 @@
    "function": "_pydatetime.date.weekday",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 1.18,
+   "seconds": 1.37,
    "note": "",
    "example": "date(year=1, month=2, day=1).weekday() | return 3 | returns None"
   },
@@ -1489,7 +1489,7 @@
    "function": "_pydatetime._find_isoformat_datetime_separator",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.58,
+   "seconds": 0.63,
    "note": "",
    "example": "_find_isoformat_datetime_separator('2024-02-') | return 10 | returns 8"
   },
@@ -1497,7 +1497,7 @@
    "function": "_pydatetime._find_isoformat_datetime_separator",
    "kind": "forgotten line",
    "status": "untested",
-   "seconds": 4.68,
+   "seconds": 4.92,
    "note": "no input reached the changed lines",
    "example": ""
   },
@@ -1505,7 +1505,7 @@
    "function": "_pydatetime.date.__sub__",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.33,
+   "seconds": 3.35,
    "note": "",
    "example": ""
   },
@@ -1513,7 +1513,7 @@
    "function": "_pydatetime.date._cmp",
    "kind": "renamed",
    "status": "same",
-   "seconds": 13.16,
+   "seconds": 12.91,
    "note": "",
    "example": ""
   },
@@ -1521,7 +1521,7 @@
    "function": "_pydatetime.timedelta.__floordiv__",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.33,
+   "seconds": 3.34,
    "note": "",
    "example": ""
   },
@@ -1529,7 +1529,7 @@
    "function": "_pydatetime.time.isoformat",
    "kind": "renamed",
    "status": "same",
-   "seconds": 4.16,
+   "seconds": 4.17,
    "note": "",
    "example": ""
   },
@@ -1537,7 +1537,7 @@
    "function": "nturl2path.url2pathname",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.31,
+   "seconds": 0.49,
    "note": "",
    "example": "url2pathname('L:') | return 'L:' | raises NameError: name 'drive' is not defined"
   },
@@ -1545,7 +1545,7 @@
    "function": "nturl2path.url2pathname",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.3,
+   "seconds": 0.51,
    "note": "",
    "example": "url2pathname('') | return '' | raises NameError: name 'encoding' is not defined"
   },
@@ -1553,7 +1553,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.3,
+   "seconds": 0.47,
    "note": "",
    "example": "pathname2url('::') | raise OSError: Bad path: :: | raises NameError: name 'error' is not defined"
   },
@@ -1561,7 +1561,7 @@
    "function": "nturl2path.url2pathname",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.34,
+   "seconds": 0.56,
    "note": "",
    "example": "url2pathname('///') | return '\\\\' | returns '\\\\\\\\'"
   },
@@ -1569,7 +1569,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.2,
+   "seconds": 0.28,
    "note": "",
    "example": "pathname2url(':') | return '///:' | returns None"
   },
@@ -1577,7 +1577,7 @@
    "function": "nturl2path.url2pathname",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.32,
+   "seconds": 0.51,
    "note": "",
    "example": "url2pathname(' |') | raise OSError: Bad URL:  | | raises NameError: name 'error' is not defined"
   },
@@ -1585,7 +1585,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.28,
+   "seconds": 0.34,
    "note": "",
    "example": "pathname2url('::') | raise OSError: Bad path: :: | returns '///:'"
   },
@@ -1593,7 +1593,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.43,
+   "seconds": 0.7,
    "note": "",
    "example": "pathname2url(':') | return '///:' | raises NameError: name 'comp' is not defined"
   },
@@ -1601,7 +1601,7 @@
    "function": "nturl2path.url2pathname",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.59,
+   "seconds": 0.8,
    "note": "",
    "example": "url2pathname('///') | return '\\\\' | returns '\\\\\\\\'"
   },
@@ -1609,7 +1609,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.2,
+   "seconds": 0.24,
    "note": "",
    "example": "pathname2url(':') | return '///:' | raises NameError: name 'tail' is not defined"
   },
@@ -1617,7 +1617,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.18,
+   "seconds": 0.27,
    "note": "",
    "example": "pathname2url('') | return '' | returns None"
   },
@@ -1625,7 +1625,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.2,
+   "seconds": 0.33,
    "note": "",
    "example": "pathname2url('') | return '' | raises NameError: name 'encoding' is not defined"
   },
@@ -1633,7 +1633,7 @@
    "function": "nturl2path.url2pathname",
    "kind": "renamed",
    "status": "same",
-   "seconds": 2.95,
+   "seconds": 3.02,
    "note": "",
    "example": ""
   },
@@ -1641,7 +1641,7 @@
    "function": "nturl2path.pathname2url",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.01,
+   "seconds": 3.02,
    "note": "",
    "example": ""
   },
@@ -1649,7 +1649,7 @@
    "function": "getopt.getopt",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 1.79,
+   "seconds": 3.1,
    "note": "",
    "example": "getopt('-', []) | return ([], '-') | returns ([], '')"
   },
@@ -1657,15 +1657,15 @@
    "function": "getopt.gnu_getopt",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 4.4,
+   "seconds": 6.79,
    "note": "",
-   "example": "gnu_getopt('\"', '') | return ([], ['\"']) | does not finish"
+   "example": "gnu_getopt(' ', '') | return ([], [' ']) | does not finish"
   },
   {
    "function": "getopt.long_has_args",
    "kind": "forgotten result",
    "status": "changed",
-   "seconds": 0.4,
+   "seconds": 0.76,
    "note": "",
    "example": "long_has_args('', ['=']) | return (True, '') | returns None"
   },
@@ -1673,7 +1673,7 @@
    "function": "getopt.do_shorts",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 0.54,
+   "seconds": 1.03,
    "note": "",
    "example": "do_shorts([], ' ', ' ', []) | return ([('- ', '')], []) | returns ([('- ', 'x')], [])"
   },
@@ -1681,7 +1681,7 @@
    "function": "getopt.do_longs",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.63,
+   "seconds": 0.75,
    "note": "",
    "example": "do_longs([], '=', ['a'], []) | raise GetoptError: option --a must not have an argument | returns ([('--a', '')], [])"
   },
@@ -1689,7 +1689,7 @@
    "function": "getopt.do_shorts",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.51,
+   "seconds": 1.43,
    "note": "",
    "example": "do_shorts([], ' ', ' ', 0.0) | return ([('- ', '')], 0.0) | raises NameError: name 'opt' is not defined"
   },
@@ -1697,7 +1697,7 @@
    "function": "getopt.gnu_getopt",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 3.35,
+   "seconds": 3.44,
    "note": "",
    "example": "gnu_getopt(' ', '') | return ([], [' ']) | raises UnboundLocalError: cannot access local variable 'all_options_first' where it is not associated with a value"
   },
@@ -1705,7 +1705,7 @@
    "function": "getopt.long_has_args",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 0.62,
+   "seconds": 0.67,
    "note": "",
    "example": "long_has_args('', ['0']) | return (False, '0') | raises UnboundLocalError: cannot access local variable 'unique_match' where it is not associated with a value"
   },
@@ -1713,7 +1713,7 @@
    "function": "getopt.getopt",
    "kind": "misspelled text",
    "status": "changed",
-   "seconds": 1.78,
+   "seconds": 2.21,
    "note": "",
    "example": "getopt(['--'], 0.0, ['']) | return ([], []) | returns ([('--', '')], [])"
   },
@@ -1721,7 +1721,7 @@
    "function": "getopt.do_shorts",
    "kind": "forgotten line",
    "status": "changed",
-   "seconds": 1.0,
+   "seconds": 1.14,
    "note": "",
    "example": "do_shorts(SimpleNamespace(append=lambda *a, **k: 0), 'a', 'a:', b'a') | return (SimpleNamespace(append=<<lambda>>), b'') | returns (SimpleNamespace(append=<<lambda>>), b'a')"
   },
@@ -1729,7 +1729,7 @@
    "function": "getopt.do_longs",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 1.22,
+   "seconds": 1.57,
    "note": "",
    "example": "do_longs([], '=', ['$'], b'') | raise GetoptError: option --$ must not have an argument | returns ([('--$', '')], b'')"
   },
@@ -1737,7 +1737,7 @@
    "function": "getopt.gnu_getopt",
    "kind": "forgotten else",
    "status": "changed",
-   "seconds": 6.62,
+   "seconds": 6.59,
    "note": "",
    "example": "gnu_getopt('.', '') | return ([], ['.']) | does not finish"
   },
@@ -1745,7 +1745,7 @@
    "function": "getopt.long_has_args",
    "kind": "renamed",
    "status": "same",
-   "seconds": 7.59,
+   "seconds": 7.56,
    "note": "",
    "example": ""
   },
@@ -1753,7 +1753,7 @@
    "function": "getopt.do_longs",
    "kind": "renamed",
    "status": "same",
-   "seconds": 6.07,
+   "seconds": 6.05,
    "note": "",
    "example": ""
   },
@@ -1761,7 +1761,7 @@
    "function": "getopt.gnu_getopt",
    "kind": "renamed",
    "status": "same",
-   "seconds": 3.03,
+   "seconds": 3.04,
    "note": "",
    "example": ""
   },

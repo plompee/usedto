@@ -33,6 +33,17 @@ def wheels(package):
     return [(version, url) for _, version, url in sorted(found)[-RELEASES:]]
 
 
+def short(path, result):
+    """The status of one function, and its first example."""
+    row = {"function": f"{path}: {result['name']}", "status": result["status"]}
+    if result["examples"]:
+        first = result["examples"][0]
+        row.update({k: first[k] if len(first[k]) <= 300 else first[k][:299] + "…" for k in ("call", "used_to", "now", "why")})
+    elif result["note"]:
+        row["note"] = result["note"][:300]
+    return row
+
+
 def compare(package, folder, python):
     repo = folder / package
     repo.mkdir()
@@ -61,7 +72,7 @@ def compare(package, folder, python):
         try:
             done = subprocess.run(command, cwd=repo, capture_output=True, text=True, timeout=LONGEST,
                                   env={**os.environ, "PYTHONPATH": str(ROOT)})
-            row["files"] = json.loads(done.stdout)["files"]
+            row["functions"] = [short(file["path"], r) for file in json.loads(done.stdout)["files"] for r in file["results"]]
         except subprocess.TimeoutExpired:
             row["error"] = f"not finished after {LONGEST} seconds"
         except ValueError:
@@ -79,7 +90,7 @@ def main():
         python = str(folder / "venv" / "bin" / "python")
         subprocess.run([python, "-m", "pip", "install", "-q", *packages], check=True)  # for what they import
         rows = [row for rows in pool.map(lambda p: compare(p, folder, python), packages) for row in rows]
-    pathlib.Path(output).write_text(json.dumps(rows, indent=1) + "\n")
+    pathlib.Path(output).write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", "utf-8")
 
 
 if __name__ == "__main__":

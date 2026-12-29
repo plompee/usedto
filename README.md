@@ -124,21 +124,44 @@ jobs:
 
 While your code runs on made-up inputs, writing to any other file, starting programs and opening connections are refused. This prevents accidents. It is not a sandbox, so do not run it on code you would not run yourself.
 
+## What it finds in real projects
+
+I ran it on the last two updates of 25 well-known packages, among them click, Jinja2, Werkzeug, humanize, boltons, packaging and Markdown. No tests, no setup, two seconds per function. A few of the calls it came up with:
+
+| Update | Call | Used to | Now |
+|---|---|---|---|
+| boltons 26.2.0 | `xfrange(1, step=0.1)` | 11 numbers, up to `1.0` | 10 numbers, up to `0.9` |
+| boltons 26.2.0 | `pluralize('x')` | `'xs'` | `'xes'` |
+| humanize 4.16.0 | `fractional(-2.8)` | `'-2 -4/5'` | `'-2 4/5'` |
+| humanize 4.16.0 | `naturalsize(1024.0, format='%dB')` | `'1B kB'` | `ValueError` |
+| Jinja2 3.1.5 | `urlize('@@c.d', extra_schemes=[])` | a link to `mailto:@@c.d` | plain text |
+| click 8.5.0 | `style('', -1, bold=False)` | text with an invalid colour code | `ValueError: Unknown color -1` |
+
+Most of these look intended. That is the point: the diff shows new lines, and this shows what they mean for a caller.
+
+| 996 changed functions in 50 updates | |
+|---|---|
+| Behaves differently, with an example | 352 (35%) |
+| No difference found | 396 (40%) |
+| Could not be tested | 248 (25%) |
+
+To check these, I ran the examples again in plain Python, without usedto. For 327 of the 352 functions the two versions gave different answers there too. The other 25 are mostly differences that this simple check cannot see, such as a renamed class or a value deep inside an object. The first run on these packages also showed noise, which is now gone, so expect a little more on code I have not tried. Everything is in [`results/releases.json`](https://github.com/plompee/usedto/blob/main/results/releases.json), made with `tools/measure_releases.py`.
+
 ## How well it works
 
 I measured it on functions from Python's standard library, which has few type hints, so inputs mostly have to be guessed. 335 functions from 32 modules got one mistake each: a forgotten line, a missing `else`, a missing return value, swapped arguments or misspelled text. The search had three seconds per function.
 
 | 335 mistakes | Version 0.2 | Now |
 |---|---|---|
-| Shown, with an example | 146 (44%) | 213 (64%) |
-| Said it could not test the change | 157 (47%) | 88 (26%) |
+| Shown, with an example | 146 (44%) | 212 (63%) |
+| Said it could not test the change | 157 (47%) | 89 (27%) |
 | Said "no difference found" | 32 (10%) | 34 (10%) |
 
 | Renaming local variables, which changes nothing (95 times) | Version 0.2 | Now |
 |---|---|---|
 | False alarms | 0 | 0 |
 
-These numbers are not fully blind. I looked at the misses in both halves and then improved the search in general ways, without rules for single modules. The first run on the first half showed 109 of 168 (now 115), and the first run on the second half 91 of 167 (now 98).
+These numbers are not fully blind. I looked at the misses in both halves and then improved the search in general ways, without rules for single modules. The first run on the first half showed 109 of 168 (now 114), and the first run on the second half 91 of 167 (now 98).
 
 It still misses about a third. Some of those change nothing that can be seen, such as `return` instead of `return None`. Most of the others need an input it could not make, such as a valid binary file, or code that only runs on Windows. 
 I also put 60 mistakes in [hijack-bench](https://github.com/plompee/hijack-bench), a small project of mine with several files, type hints and tests:
@@ -148,7 +171,7 @@ I also put 60 mistakes in [hijack-bench](https://github.com/plompee/hijack-bench
 | Shown, inputs all made up | 24 (40%) | 27 (45%) |
 | Shown, with `--tests "pytest -q"` | 25 (42%) | 34 (57%) |
 
-I improved the tool while looking at this project, so expect less on yours. Of the 26 mistakes it did not show with `--tests`, 20 are in `main()` functions, which read the command line and write their results to fixed places. I have not measured it on real pull requests yet.
+I improved the tool while looking at this project, so expect less on yours. Of the 26 mistakes it did not show with `--tests`, 20 are in `main()` functions, which read the command line and write their results to fixed places.
 
 Every case is in [`results`](https://github.com/plompee/usedto/tree/main/results). To repeat it: `python tools/measure.py --fresh --per-module 12 --seconds 3`, and the same with `--final`. For a project: `python tools/measure_project.py PROJECT 'package/*.py'`.
 

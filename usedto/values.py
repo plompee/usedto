@@ -229,7 +229,7 @@ def describe(value, exact=False, depth=0, seen=()) -> str:
                    if k.startswith("_") and not ASIDE.fullmatch(k)]
         return f"{kind.__name__}({', '.join(public)}{''.join(private)})"
     if state is not None:
-        return f"{kind.__name__}({', '.join(f'{k}={inner(v)}' for k, v in state.items())})"
+        return f"{kind.__name__}({', '.join(f'{k}={inner(v)}' for k, v in state.items() if not ASIDE.fullmatch(k))})"
     return ADDRESS.sub("", repr(value))
 
 

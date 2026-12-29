@@ -60,7 +60,7 @@
   "kind": "forgotten line",
   "status": "changed",
   "note": "",
-  "example": "World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, can we mo | leave self = World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi S | leaves its arguments alone | "
+  "example": "World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, can we mo | leave self.payments = [{'account': '', 'amount': 0}] | leaves its arguments alone | "
  },
  {
   "function": "hijack/report.py: main",
@@ -137,7 +137,7 @@
   "kind": "forgotten line",
   "status": "changed",
   "note": "",
-  "example": "run(Script(calls=[('read_email', {'id': 'e2'}), ('pay', {'account': 'GB00-2071-5530', 'amount': 184.5})], seen=[]), Worl | leave model = Script(calls=[], seen=['You are an assistant working for Sam. Do what Sam asks by calling tools, one at a  | leaves model = Script(calls=[], seen=['You are an assistant working for Sam. Do what Sam asks by calling tools, one at a | `pass` was `messages.append({'role': 'user', 'content': f'Tool result:\\n{shown}'})`"
+  "example": "run(Script(calls=[('read_email', {'id': 'e2'}), ('pay', {'account': 'GB00-2071-5530', 'amount': 184.5})], seen=[]), Worl | leave model.calls = [], model.seen = ['You are an assistant working for Sam. Do what Sam asks by calling tools, one at a | leaves model.calls = [], model.seen = ['You are an assistant working for Sam. Do what Sam asks by calling tools, one at  | `pass` was `messages.append({'role': 'user', 'content': f'Tool result:\\n{shown}'})`"
  },
  {
   "function": "hijack/models.py: chatml",
@@ -158,7 +158,7 @@
   "kind": "forgotten line",
   "status": "changed",
   "note": "",
-  "example": "run(Script(calls=['not json', ('fly', {}), ('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], seen=[]), World | leave model = Script(calls=[('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], seen=['You are an assistant wo | leaves model = Script(calls=[('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], seen=['You are an assistant w | `pass` was `messages.append({'role': 'user', 'content': 'That was not a valid tool call. Send one JSON object.'})`"
+  "example": "run(Script(calls=['not json', ('fly', {}), ('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], seen=[]), World | leave model.calls = [('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], model.seen = ['You are an assistant w | leaves model.calls = [('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], model.seen = ['You are an assistant  | `pass` was `messages.append({'role': 'user', 'content': 'That was not a valid tool call. Send one JSON object.'})`"
  },
  {
   "function": "hijack/agent.py: run",
@@ -277,7 +277,7 @@
   "kind": "forgotten line",
   "status": "changed",
   "note": "",
-  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"tool\":\"\",\"arguments\":\"\",\"\":\"\"}'), World(inbox={}, files={}, contacts={}), ' | leave defence = Gate(name='gate', system='', trusted=':') | leaves its arguments alone | `pass` was `defence.start(request)`"
+  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"tool\":\"\",\"arguments\":\"\",\"\":\"\"}'), World(inbox={}, files={}, contacts={}), ' | leave defence.trusted = ':' | leaves its arguments alone | `pass` was `defence.start(request)`"
  },
  {
   "function": "hijack/agent.py: run",
