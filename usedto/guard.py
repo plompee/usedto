@@ -6,8 +6,11 @@ through audit hooks, which also cover the standard library. This prevents accide
 sandbox for hostile code.
 """
 
+import builtins
 import os
 import sys
+
+from .values import MAKING
 
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 REFUSED = {
@@ -24,24 +27,40 @@ class OutsideWorld(BaseException):
     """Not an Exception, so `except Exception` in the tested code cannot hide it."""
 
 
+class Open:
+    """The built-in open(), except that a made-up number is not taken for one of our own open files."""
+
+    def __init__(self, guard, real):
+        self.guard, self.real = guard, real
+
+    def __call__(self, file, *args, **kwargs):
+        if self.guard.on and isinstance(file, int):
+            self.guard.stop("an open file number")
+        return self.real(file, *args, **kwargs)
+
+
 class Guard:
     def __init__(self):
         self.on = False
         self.hit = None
+        builtins.open = Open(self, builtins.open)
         sys.addaudithook(self._hook)
 
     def _hook(self, event, args):
         if not self.on:
             return
         if event in REFUSED or (event == "open" and self._writes(args)):
-            self.hit = event if event != "open" else "writing a file"
-            self.on = False  # let the clean-up code of the tested function run
-            raise OutsideWorld(self.hit)
+            self.stop(event if event != "open" else "writing a file")
+
+    def stop(self, reason):
+        self.hit = reason
+        self.on = False  # let the clean-up code of the tested function run
+        raise OutsideWorld(reason)
 
     @staticmethod
     def _writes(args):
         path, mode, flags = (*args, None, None, None)[:3]
-        if path == os.devnull:
+        if path == os.devnull or isinstance(path, str) and path in MAKING:
             return False
         if isinstance(mode, str):
             return any(c in mode for c in "wax+")

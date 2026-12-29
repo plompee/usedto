@@ -122,3 +122,9 @@ def test_the_web_page_ships_this_version(tmp_path):
     # The page only has the files in the bundle, so they must be enough.
     subprocess.run([sys.executable, "-c", "import usedto.playground"], cwd=tmp_path, check=True,
                    env={**os.environ, "PYTHONPATH": str(tmp_path)})
+
+
+def test_chance_is_not_mistaken_for_a_difference():
+    old = "import os\ndef f(n: int):\n    pick = os.urandom(1)[0] % 2\n    return pick\n"
+    for _ in range(3):
+        assert one(old, old.replace("pick", "choice"))["status"] == "same"

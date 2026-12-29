@@ -71,6 +71,8 @@ def run(folder=".", spec=None, only=None, tests=None, seconds=3.0, python=None, 
     with tempfile.TemporaryDirectory(prefix="usedto-") as temp:
         old_root = _export(root, old_ref, pathlib.Path(temp, "old"))
         new_root = _export(root, new_ref, pathlib.Path(temp, "new")) if new_ref else root
+        os.environ["USEDTO_FILES"] = str(pathlib.Path(temp, "files"))  # the worker processes read this
+        os.mkdir(os.environ["USEDTO_FILES"])
         jobs = []
         for path in paths:
             file = FileReport(path)
@@ -121,6 +123,7 @@ def run(folder=".", spec=None, only=None, tests=None, seconds=3.0, python=None, 
                 for job, result in zip(jobs, pool.map(work, jobs)):
                     job[0].results.append(result)
         finally:
+            del os.environ["USEDTO_FILES"]
             for worker in (w for pairs in idle.values() for pair in pairs for w in pair):
                 worker.close()
     report.files = [f for f in report.files if f.results or f.added or f.removed or f.note]

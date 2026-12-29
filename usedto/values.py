@@ -3,15 +3,49 @@
 from __future__ import annotations
 
 import asyncio
+import atexit
 import enum
+import hashlib
 import inspect
+import io
 import itertools
+import os
+import pathlib
 import pickle
 import re
+import shutil
+import tempfile
+import types
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 ADDRESS = re.compile(r" at 0x[0-9a-fA-F]+")
+def a_file(content=""):
+    """The path of a file with this content. The same content always gives the same path."""
+    data = content if isinstance(content, bytes) else content.encode("utf-8", "replace")
+    path = os.path.join(FILES, hashlib.sha256(data).hexdigest()[:12] + ".txt")
+    if not os.path.exists(path):
+        MAKING.append(path)  # the guard lets this one through
+        try:
+            with open(path, "wb") as file:
+                file.write(data)
+        finally:
+            MAKING.clear()
+    return path
+
+
+def _folder():
+    """The command makes one folder for both versions. Without it, this process makes its own."""
+    folder = os.environ.get("USEDTO_FILES")
+    if not folder:
+        folder = tempfile.mkdtemp(prefix="usedto-files-")
+        atexit.register(shutil.rmtree, folder, True)
+    return folder
+
+
+FILES = _folder()
+MAKING: list[str] = []
+TOOLS = {"a_file": a_file, "Path": pathlib.Path, "io": io, "re": re, "SimpleNamespace": types.SimpleNamespace}
 PLAIN = (int, float, str, bytes, bool, type(None), complex)
 
 
@@ -21,6 +55,7 @@ class Make:
 
     name: str
     kwargs: dict = field(default_factory=dict)
+    calls: tuple = ()  # (method, arguments) pairs, to be called right after building it
 
 
 @dataclass
@@ -37,6 +72,14 @@ class Recorded:
 
     data: bytes
     text: str
+
+
+@dataclass
+class Special:
+    """Something that has no literal: a file in memory, a regular expression match, a small function."""
+
+    code: str  # Python that makes it, using only io, re and types
+    parts: tuple = ()  # inputs put into the {} places of the code
 
 
 def is_plain(value, depth=0):
@@ -58,8 +101,14 @@ def build(value, module):
         return pickle.loads(value.data)
     if kind is Member:
         return getattr(getattr(module, value.name), value.member)
+    if kind is Special:
+        parts = {f"_{i}": build(part, module) for i, part in enumerate(value.parts)}
+        return eval(value.code.format(*parts), {**TOOLS, **parts})  # noqa: S307 - the code comes from guess.py
     if kind is Make:
-        return getattr(module, value.name)(**{k: build(v, module) for k, v in value.kwargs.items()})
+        made = getattr(module, value.name)(**{k: build(v, module) for k, v in value.kwargs.items()})
+        for method, kwargs in value.calls:
+            getattr(made, method)(**{k: build(v, module) for k, v in kwargs.items()})
+        return made
     if kind in (list, tuple, set, frozenset):
         return kind(build(v, module) for v in value)
     if kind is dict:
@@ -74,6 +123,8 @@ def show(value) -> str:
         return value.text
     if kind is Member:
         return f"{value.name}.{value.member}"
+    if kind is Special:
+        return value.code.format(*map(show, value.parts))
     if kind is Make:
         return f"{value.name}({', '.join(f'{k}={show(v)}' for k, v in value.kwargs.items())})"
     if kind is list:
@@ -106,6 +157,10 @@ def describe(value, exact=False, depth=0, seen=()) -> str:
         return repr(value)
     if isinstance(value, enum.Enum):
         return f"{kind.__name__}.{value.name}"
+    if kind in (io.StringIO, io.BytesIO):
+        return f"{kind.__name__}({value.getvalue()!r})" if not value.closed else f"closed {kind.__name__}"
+    if kind is re.Match:
+        return f"match({value.group()!r}, {value.groups()!r})"
     if inspect.iscoroutine(value):
         return inner(asyncio.run(value))
     if isinstance(value, dict):

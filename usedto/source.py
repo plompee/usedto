@@ -27,6 +27,9 @@ class Class:
     params: list[Param] = field(default_factory=list)
     members: list[str] = field(default_factory=list)  # for enums
     abstract: bool = False
+    bases: list[str] = field(default_factory=list)
+    init: ast.AST | None = None  # the __init__ method, which shows what its parameters are used for
+    has: set[str] = field(default_factory=set)  # names of its methods and attributes
 
 
 @dataclass
@@ -85,6 +88,39 @@ class Module:
             elif isinstance(node, (ast.If, ast.Try)) and not prefix:
                 self._walk(node.body, prefix)
 
+    def _tuple_fields(self, node):
+        """The field names in namedtuple("X", "a b c"), which may have been given a name first."""
+        if isinstance(node, ast.Name):
+            node = next((n.value for n in self.tree.body if isinstance(n, ast.Assign)
+                         and getattr(n.targets[0], "id", "") == node.id), None)
+        if not isinstance(node, ast.Call) or _last_name(node) != "namedtuple" or len(node.args) < 2:
+            return None
+        try:
+            names = ast.literal_eval(node.args[1])
+        except ValueError:
+            return None
+        return names.replace(",", " ").split() if isinstance(names, str) else list(names)
+
+    def concrete(self, name):
+        """The class itself and everything in this file that inherits from it."""
+        out = [name]
+        for other in self.classes.values():
+            if other.name != name and any(b in out for b in other.bases):
+                out.append(other.name)
+        return [n for n in out if not self.classes[n].abstract] or out
+
+    def callers(self, name):
+        """Functions in this file that use this name, the closest first."""
+        found, wave = [], [name]
+        for _ in range(3):
+            short = {n.rpartition(".")[2] if not n.endswith(".__init__") else n.split(".")[-2] for n in wave}
+            wave = [n for n, f in self.functions.items() if n != name and n not in found and f.kind != "class" and any(
+                getattr(x, "attr", getattr(x, "id", None)) in short for x in ast.walk(f.node)
+                if isinstance(x, (ast.Attribute, ast.Name)))]
+            # Public functions are usually easier to call than private ones.
+            found += sorted(wave, key=lambda n: n.rpartition(".")[2].startswith("_"))
+        return found
+
     def _function(self, node, prefix):
         marks = [_last_name(d) for d in node.decorator_list]
         if any(m in ("overload", "setter", "deleter", "fixture", "abstractmethod") for m in marks):
@@ -113,6 +149,11 @@ class Module:
         marks = [_last_name(d) for d in node.decorator_list]
         info.abstract = "Protocol" in bases or any(
             "abstractmethod" in [_last_name(d) for d in getattr(n, "decorator_list", [])] for n in node.body)
+        info.bases = bases
+        info.has = {getattr(n, "name", "") for n in node.body} | {
+            n.attr for n in ast.walk(node) if isinstance(n, ast.Attribute) and getattr(n.value, "id", "") == "self"}
+        for base in bases:
+            info.has |= self.classes[base].has if base in self.classes else set()
         fields = [n for n in node.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)]
         if any(b in ("Enum", "IntEnum", "StrEnum", "Flag", "IntFlag") for b in bases):
             info.members = [t.id for n in node.body if isinstance(n, ast.Assign)
@@ -125,11 +166,16 @@ class Module:
                     continue
                 info.params.append(Param(n.target.id, n.annotation, n.value, "keyword"))
         else:
-            init = next((n for n in node.body if getattr(n, "name", "") == "__init__"), None)
-            if init:
-                info.params = params_of(init.args)[1:]
+            made = {getattr(n, "name", ""): n for n in node.body}
+            init = made.get("__init__") or made.get("__new__")
+            fields = next(filter(None, (self._tuple_fields(b) for b in node.bases)), None)
+            if init and init.args.args:
+                info.params, info.init = params_of(init.args)[1:], init
+            elif fields:
+                info.params = [Param(f) for f in fields]
             else:
-                info.params = next((self.classes[b].params for b in bases if b in self.classes), [])
+                parent = next((self.classes[b] for b in bases if b in self.classes), Class(""))
+                info.params, info.init = parent.params, parent.init
         self.classes[info.name] = info
         # The part of a class outside its methods, such as field defaults, is compared by building one.
         rest = [n for n in node.body if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]

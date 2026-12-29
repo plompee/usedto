@@ -115,9 +115,19 @@ class Worker:
             self.process = None
 
 
+def _far(number):
+    try:
+        import fcntl
+
+        return fcntl.fcntl(number, fcntl.F_DUPFD_CLOEXEC, 873)
+    except (ImportError, OSError, ValueError):
+        return os.dup(number)
+
+
 def serve(root, module, filename):
     # The tested code may print, so the real pipes are moved out of its reach.
-    commands, answers = os.fdopen(os.dup(0), "rb"), os.fdopen(os.dup(1), "wb")
+    # A made-up number can be a file number too, so they get high ones that open(3) cannot hit by chance.
+    commands, answers = os.fdopen(_far(0), "rb"), os.fdopen(_far(1), "wb")
     null = os.open(os.devnull, os.O_RDWR)
     os.dup2(null, 0)
     os.dup2(null, 1)

@@ -74,10 +74,7 @@ def test_two_commits_and_a_refactor(repo, capsys):
 
 def test_real_inputs_come_from_the_tests(repo, capsys):
     file, _ = repo
-    # Nothing in this code says what an order is, so only the tests can supply one.
     file.write_text(OLD.replace("{order.code}:{order.count}", "{order.code}: {order.count}"))
-    assert main(["--seconds", "1", "--format", "json"]) == 0
-    assert json.loads(capsys.readouterr().out)["files"][0]["results"][0]["status"] == "untested"
     command = f"PYTHONPATH=$PYTHONPATH:src {sys.executable} -m pytest -q tests"
     main(["--seconds", "1", "--format", "json", "--tests", command])
     (result,) = json.loads(capsys.readouterr().out)["files"][0]["results"]

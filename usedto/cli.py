@@ -25,7 +25,7 @@ def main(argv=None):
     parser.add_argument("versions", nargs="?", help="a commit or branch, or two as A..B or A...B")
     parser.add_argument("-k", "--only", action="append", metavar="PATH", help="only files whose path contains this")
     parser.add_argument("--tests", metavar="COMMAND", help="run this command and reuse the inputs it sends")
-    parser.add_argument("--seconds", type=float, default=3.0, help="search time per function (default: 3)")
+    parser.add_argument("--seconds", type=float, default=10.0, help="search time per function (default: 10)")
     parser.add_argument("--python", help="the Python to run your code with (default: your virtual environment)")
     parser.add_argument("--check", action="store_true", help="exit with code 1 if any behaviour changed")
     parser.add_argument("--format", choices=["text", "markdown", "json"], default="text")

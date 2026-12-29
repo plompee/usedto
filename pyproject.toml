@@ -1,6 +1,6 @@
 [project]
 name = "usedto"
-version = "0.2.0"
+version = "0.3.0"
 description = "A git diff that shows what your Python code used to do, and what it does now"
 readme = "README.md"
 license = "MIT"

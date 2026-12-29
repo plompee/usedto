@@ -121,13 +121,13 @@ class Runner:
             if self.can_alarm:
                 signal.setitimer(signal.ITIMER_REAL, MAX_SECONDS, 0.1)
             sys.stdout, sys.stderr = printed, io.StringIO()
+            self.guard.on, self.guard.hit = True, None  # building an object runs code too
             try:
                 values = {k: build(v, self.module) for k, v in inputs.items()}
                 call = self._callable(target, values)
                 before = {k: describe(v) for k, v in values.items() if _can_change(v)}
             except (Exception, SystemExit) as error:  # the made-up object could not be built, so there is nothing to test
                 return Outcome("unbuilt", error=type(error).__name__, shown=f"{type(error).__name__}: {error}")
-            self.guard.on, self.guard.hit = True, None
             try:
                 self.lines.start()
                 result = call()

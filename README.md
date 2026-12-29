@@ -22,7 +22,7 @@ shop/cart.py
         used to return 0.0
         now     returns -10.0
         because `code.upper()` was `code`
-  = initials  no difference found in 6,027 tries
+  = initials  no difference found in 40,035 tries
   ? save  not tested: it would touch the outside world (writing a file)
 
 1 of 3 changed functions behaves differently, no difference found in 1, 1 could not be tested.
@@ -69,8 +69,9 @@ jobs:
 ## How it works
 
 1. **Find the changes.** Both versions are parsed. Comments, layout and docstrings do not count. A function also counts as changed when a constant it uses has changed.
-2. **Make inputs.** They come from type hints, from how the code uses each value, and from numbers and strings written in the code, because limits and special cases are usually there. With `--tests`, the arguments your own tests send are recorded and used first.
+2. **Make inputs.** They come from type hints, from how the code uses each value, and from numbers and strings written in the code, because limits and special cases are usually there. It can also make files to read, open streams, regular expression matches, small functions, and objects that had other methods called first. Kinds of input that work are used more often. With `--tests`, the arguments your own tests send are recorded and used first.
 3. **Search.** Both versions run in separate processes. An input that reaches new lines in either one is kept and changed a little to make the next inputs. This is how it finds differences that need two unusual values together.
+   If that shows nothing, the same is done with functions that call the changed one.
 4. **Compare.** Return values, errors, printed text and changes to the arguments all count. Every difference is run again, and results that vary from run to run are left out.
 5. **Boil down.** Each difference is shrunk to the simplest input that still takes the same route through the code.
 
@@ -80,36 +81,33 @@ While your code runs on made-up inputs, writing files, starting programs and ope
 
 ## How well it works
 
-I measured it on functions from Python's standard library, which has few type hints, so inputs mostly have to be guessed. The search was tuned on 5 modules. The numbers are from 12 others, which were only used to measure each version, with at most one second of search per function.
+I measured it on functions from Python's standard library, which has few type hints, so inputs mostly have to be guessed. 335 functions from 32 modules got one mistake each: a forgotten line, a missing `else`, a missing return value, swapped arguments or misspelled text. The search had three seconds per function.
 
-| Breaking one small thing in a function (163 times) | |
-|---|---|
-| Shown, with an example | 82 (50%) |
-| Said it could not test the change | 71 (44%) |
-| Said "no difference found" | 10 (6%) |
+| 335 mistakes | Version 0.2 | Now |
+|---|---|---|
+| Shown, with an example | 146 (44%) | 212 (63%) |
+| Said it could not test the change | 157 (47%) | 89 (27%) |
+| Said "no difference found" | 32 (10%) | 34 (10%) |
 
-| Renaming local variables, which changes nothing (38 times) | |
-|---|---|
-| False alarms | 0 |
+| Renaming local variables, which changes nothing (95 times) | Version 0.2 | Now |
+|---|---|---|
+| False alarms | 0 | 0 |
 
-So a difference it shows is real, and it usually says so when it could not reach the change. It still misses a lot. Some of the 10 may be breaks that change nothing visible. I have not measured it on real pull requests yet.
+These numbers are not fully blind. I looked at the misses in both halves and then improved the search in general ways, without rules for single modules. The first run on the first half showed 109 of 168 (now 114), and the first run on the second half 91 of 167 (now 98).
 
-Every case is in [`results/held_out.json`](results/held_out.json). To repeat it: `python tools/measure.py --held-out`.
+It still misses about a third. Some of those change nothing that can be seen, such as `return` instead of `return None`. Most of the others need an input it could not make, such as a valid binary file, or code that only runs on Windows. I have not measured it on real pull requests yet.
+
+Every case is in [`results`](results). To repeat it: `python tools/measure.py --fresh --per-module 12 --seconds 3`, and the same with `--final`.
 
 ## Speed
 
-| On a 4-core machine | First version | Now |
-|---|---|---|
-| 3 changed functions | 1.7 s | 0.6 s |
-| 22 changed functions | 12.0 s | 4.1 s |
-
-It now tries up to half as many inputs again and also looks for reasons. The time went into following every line of Python. On Python 3.12 and newer it uses `sys.monitoring`, which only reports lines of the file being tested. Both versions also run at the same time, and their processes are reused.
+A function whose behaviour changed usually takes a few seconds. If no difference turns up, the search goes on for ten seconds, and then tries up to six functions that use the changed one, for five seconds each. `--seconds 2` makes it quicker and less thorough. Several functions are compared at the same time.
 
 ## Limits
 
 - "No difference found" is evidence, not proof.
 - Functions that need a database, a network or a file to write cannot be tested. Neither can objects that are hard to build, unless your tests use them and you pass `--tests`.
-- Only changed functions are compared, not the functions that call them.
+- The functions that call a changed one are only tried when calling it directly shows nothing, and only within the same file.
 - Changes in timing, threads and speed are not noticed.
 - Results that use the clock are left out, even if the change is real.
 

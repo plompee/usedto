@@ -10,11 +10,12 @@ from dataclasses import dataclass, field
 from .blame import blame
 from .guess import Guesser, Pool, smaller
 from .source import Change, Module
-from .values import Make, show
+from .values import Make, Special, show
 
 BATCH = 40  # at most; slow code gets smaller batches, so the time limit holds
 QUIET = 2000  # once a difference is known, stop after this many inputs in a row that did nothing new
-HOPELESS = 3000  # give up after this many inputs if none of them could be used
+HOPELESS = 8000  # give up after this many inputs if none of them could be used
+CALLERS = 6  # functions to try instead, if the changed one shows nothing
 WITNESSES = 30  # inputs with equal results, kept to check explanations
 UNSUPPORTED = ("TypeError", "AttributeError", "NameError", "RecursionError")
 
@@ -41,22 +42,66 @@ class Result:
     reached: int = 0  # changed lines that ran
     changed_lines: int = 0
     note: str = ""
+    through: str = ""  # the function that was called instead, if the changed one could not be tested directly
 
 
-def explore(change: Change, old_module: Module, new_module: Module, old, new, recorded=(), seconds=3.0, limit=6000,
+def explore(change: Change, old_module: Module, new_module: Module, old, new, recorded=(), seconds=10.0, limit=40000,
             seed=0) -> Result:
-    """old and new each have send(target, inputs), and receive(), which returns one Outcome per input."""
+    """old and new each have send(target, inputs), and receive(), which returns one Outcome per input.
+
+    A function that needs unusual arguments is often easy to reach through a function that calls it.
+    So if calling it directly shows nothing, its callers get a turn.
+    """
+    result = _search(change, old_module, new_module, old, new, recorded, seconds, limit, seed)
+    if result.status == "changed":
+        return result
+    others = {n for n, f in old_module.functions.items()
+              if n != change.name and n in new_module.functions and f.print != new_module.functions[n].print}
+    moved = {k for k, v in old_module.constants.items() if new_module.constants.get(k) != v}
+    callers = [n for n in old_module.callers(change.name) if n in new_module.functions and n not in others
+               and old_module.functions[n].kind == new_module.functions[n].kind
+               and not moved & {getattr(x, "id", "") for x in ast.walk(old_module.functions[n].node)}][:CALLERS]
+    for name in callers:
+        outer = Change(name, old_module.functions[name], new_module.functions[name], change.why, change.old_lines,
+                       change.new_lines)
+        inside = (_lines(old_module, [change.name]), _lines(new_module, [change.name]),
+                  _lines(old_module, others), _lines(new_module, others))
+        found = _search(outer, old_module, new_module, old, new, (), seconds / 2, limit, seed, inside, change)
+        result.tried += found.tried
+        if found.status == "changed" or result.status == "untested" and found.reached:
+            found.name, found.tried, found.through = change.name, result.tried, name
+            if found.examples and not found.note:
+                found.note = f"seen by calling {name}, which uses it"
+            result = found
+        if result.status == "changed":
+            break
+    return result
+
+
+def _lines(module, names):
+    nodes = [module.functions[n].node for n in names]
+    return {i for n in nodes if not isinstance(n, ast.ClassDef) for i in range(n.lineno, n.end_lineno + 1)}
+
+
+def _search(change, old_module, new_module, old, new, recorded, seconds, limit, seed, inside=None, edited=None) -> Result:
+    """inside: lines of the changed function and of other changed functions, when `change` is only a caller."""
     rng = random.Random(seed)
     function = change.old
-    guesser = Guesser(old_module, _pool(change, old_module, new_module), rng)
+    guesser = Guesser(old_module, _pool(change, old_module, new_module, edited), rng)
     kinds = {p.name: guesser.type_of(p, function.node) for p in function.params}
     owner = function.name.rpartition(".")[0]
     result = Result(change.name, change.why, "same", changed_lines=len(change.old_lines) + len(change.new_lines))
 
+    # Preparing an object with a method that changed too would mix up the two changes.
+    altered = [n for n, f in old_module.functions.items()
+               if n not in new_module.functions or f.print != new_module.functions[n].print]
+    avoid = {n for name in altered for n in (name, *old_module.callers(name))}
+
     def fresh():
         inputs = {}
         if function.kind in ("method", "property"):
-            inputs["self"] = guesser.make_object(owner) if owner in old_module.classes else None
+            inputs["self"] = (guesser.prepare(guesser.make_object(owner), avoid) if owner in old_module.classes
+                              else None)
         for p in function.params:
             if p.kind == "args":
                 inputs[p.name] = [guesser.make(kinds[p.name], 1) for _ in range(rng.choice([0, 1, 2]))]
@@ -76,11 +121,11 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
         def attempt(source):
             return new.attempt(source, change.old.target, [inputs, *(i for i, _ in agreed)])
 
-        return blame(change, old_module, new_module, [wanted, *(o for _, o in agreed)], attempt)
+        return blame(edited or change, old_module, new_module, [wanted, *(o for _, o in agreed)], attempt)
 
     real = [dict(r) for r in recorded]
     real_ids = {id(r) for r in real}
-    corpus, known, groups, agreed = [], set(), {}, []
+    corpus, close, known, groups, agreed = [], [], set(), {}, []
     lines_old, lines_new = set(), set()
     usable = refused = slow = rejected = 0
     refusal = built_error = ""
@@ -94,7 +139,8 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
         batch, queue = queue[:size], queue[size:]
         while len(batch) < size:
             if corpus and rng.random() < 0.6:
-                base = dict(rng.choice(corpus[-30:] if rng.random() < 0.5 else corpus))
+                pick = close if close and rng.random() < 0.5 else corpus  # close: it ran a changed line
+                base = dict(rng.choice(pick[-30:] if rng.random() < 0.5 else pick))
                 for name in rng.sample(list(base), min(len(base), rng.choice([1, 1, 2]))):
                     base[name] = guesser.nudge(base[name])
                 batch.append(base)
@@ -109,6 +155,8 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
             if "unbuilt" in (a.kind, b.kind):
                 rejected += 1
                 built_error = a.shown or b.shown
+                if a.error in UNSUPPORTED:
+                    guesser.learn(kinds, inputs, False, False)
                 if a.kind == b.kind or a.kind != "return":
                     continue
             if "refused" in (a.kind, b.kind):
@@ -119,6 +167,7 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
                 slow += 1
                 continue
             is_real = id(inputs) in real_ids
+            guesser.learn(kinds, inputs, True, a.kind != "raise" or a.error not in UNSUPPORTED)
             # The old code could not handle this kind of value at all, so it is not a promise that broke.
             if not is_real and a.kind == "raise" and a.error in UNSUPPORTED:
                 rejected += 1
@@ -130,11 +179,14 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
             if path not in known:
                 known.add(path)
                 corpus.append(inputs)
+                if a.lines & change.old_lines or b.lines & change.new_lines:
+                    close.append(inputs)
                 quiet = 0
             if a.same_as(b):
                 if len(agreed) < WITNESSES and a.kind == "return":
                     agreed.append((inputs, a))
-            else:
+            elif inside is None or (a.lines & inside[0] or b.lines & inside[1]) and not (
+                    a.lines & inside[2] or b.lines & inside[3]):
                 key = _key(a, b)
                 best = groups.get(key)
                 if best is None or (not is_real, _cost(inputs)) < (not best[1], _cost(best[0])):
@@ -159,7 +211,9 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
 def _examples(result, groups, change, compare, ends, explain):
     found = []
     ranked = sorted(groups.items(), key=lambda g: (_rank(g[0]), _cost(g[1][0])))
-    for key, (inputs, is_real) in ranked[:12]:
+    for key, (inputs, is_real) in ranked:
+        if len(found) == 12:
+            break
         def still(candidates, want=key):
             for candidate, a, b in compare(candidates):
                 if _key(a, b) == want and not a.same_as(b):
@@ -173,7 +227,12 @@ def _examples(result, groups, change, compare, ends, explain):
             result.note = "some results differ from run to run, so they were left out"
             continue
         inputs = _boil_down(inputs, still, change, ends)
-        _, a, b = compare([inputs], exact=True)[0]
+        # Two runs can agree by luck. For the same luck eleven times on both sides the odds are below one in a million.
+        runs = compare([inputs] * 11, exact=True)
+        _, a, b = runs[0]
+        if a.same_as(b) or not all(x.same_as(a) and y.same_as(b) for _, x, y in runs):
+            result.note = "some results differ from run to run, so they were left out"
+            continue
         used_to, now = _tell(a, b)
         found.append((Example(_call(change, inputs), used_to, now, "", is_real, inputs), key[:2], a))
 
@@ -253,7 +312,10 @@ def _odd(value):
     if isinstance(value, (list, tuple, set)):
         return sum(map(_odd, value))
     if isinstance(value, Make):
-        return sum(map(_odd, value.kwargs.values()))
+        return sum(map(_odd, value.kwargs.values())) + sum(
+            5 + len(name) + sum(len(show(v)) + _odd(v) for v in kwargs.values()) for name, kwargs in value.calls)
+    if isinstance(value, Special):
+        return sum(map(_odd, value.parts))
     return 0
 
 
@@ -265,7 +327,9 @@ def _size(value):
     if isinstance(value, dict):
         return sum(map(_size, value.values()))
     if isinstance(value, Make):
-        return sum(map(_size, value.kwargs.values()))
+        return sum(map(_size, value.kwargs.values())) + sum(_size(kwargs) for _, kwargs in value.calls)
+    if isinstance(value, Special):
+        return sum(map(_size, value.parts))
     return 0
 
 
@@ -295,11 +359,16 @@ def _call(change, inputs):
     kind, name = change.old.kind, change.old.name
     owner, _, last = name.rpartition(".")
     given, parts, by_name = dict(inputs), [], False
-    head = name
+    head, before = name, ""
     if kind in ("method", "property"):
-        head = f"{show(given.pop('self'))}.{last}"
+        made = given.pop("self")
+        head = f"{show(made)}.{last}"
+        if getattr(made, "calls", ()):
+            steps = [f"x.{m}({', '.join(f'{k}={show(v)}' for k, v in kwargs.items())})" for m, kwargs in made.calls]
+            before = "; ".join([f"x = {show(made)}", *steps, ""])
+            head = f"x.{last}"
         if kind == "property":
-            return head
+            return before + head
     for p in change.old.params:
         if p.name not in given:
             by_name = by_name or p.kind == "normal"
@@ -313,11 +382,12 @@ def _call(change, inputs):
             parts.append(f"{p.name}={show(value)}")
         else:
             parts.append(show(value))
-    return f"{head}({', '.join(parts)})"
+    return f"{before}{head}({', '.join(parts)})"
 
 
-def _pool(change, old_module, new_module):
+def _pool(change, old_module, new_module, edited=None):
     nodes = [change.old.node, change.new.node]
+    nodes += [edited.old.node, edited.new.node] if edited else []
     for module, function in ((old_module, change.old), (new_module, change.new)):
         names = {getattr(n, "id", "") for n in ast.walk(function.node)}
         nodes += [node for name, node in module.aliases.items() if name in names]

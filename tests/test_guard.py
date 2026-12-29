@@ -26,3 +26,12 @@ def test_refused(action, tmp_path):
     assert file.read_text() == "precious"
     assert result["status"] == "untested"
     assert "outside world" in result["note"]
+
+
+def test_a_made_up_file_can_be_read_but_not_changed():
+    old = "import json\ndef save(cart, path):\n    with open(path, 'w') as file:\n        json.dump(cart, file)\n"
+    from usedto.playground import compare_sources
+
+    (result,) = compare_sources(old, old.replace("cart, file)", "cart, file, indent=1)"), 1)["results"]
+    assert result["status"] == "untested"
+    assert "writing a file" in result["note"]
