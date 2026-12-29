@@ -10,7 +10,7 @@ import builtins
 import os
 import sys
 
-from .values import MAKING
+from .values import FILES
 
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 REFUSED = {
@@ -21,6 +21,12 @@ REFUSED = {
     "shutil.rmtree", "shutil.move", "shutil.copyfile", "sqlite3.connect", "webbrowser.open", "ctypes.dlopen",
     "signal.pthread_kill", "pty.spawn", "syslog.syslog",
 }  # fmt: skip
+
+
+# What may be done to the made-up files, with the number of paths each event starts with. Links could lead
+# out of the folder, so they are not in the list.
+ALLOWED = {"open": 1, "os.remove": 1, "os.rename": 2, "os.rmdir": 1, "os.mkdir": 1, "os.truncate": 1, "os.chmod": 1,
+           "os.utime": 1, "shutil.rmtree": 1, "shutil.move": 2, "shutil.copyfile": 2}  # fmt: skip
 
 
 class OutsideWorld(BaseException):
@@ -43,6 +49,7 @@ class Guard:
     def __init__(self):
         self.on = False
         self.hit = None
+        self.wrote = False  # to the made-up files, which is allowed
         builtins.open = Open(self, builtins.open)
         sys.addaudithook(self._hook)
 
@@ -50,17 +57,25 @@ class Guard:
         if not self.on:
             return
         if event in REFUSED or (event == "open" and self._writes(args)):
+            if event in ALLOWED and self._ours(args[:ALLOWED[event]]):
+                self.wrote = True
+                return
             self.stop(event if event != "open" else "writing a file")
 
     def stop(self, reason):
-        self.hit = reason
-        self.on = False  # let the clean-up code of the tested function run
+        self.hit = self.hit or reason
         raise OutsideWorld(reason)
+
+    @staticmethod
+    def _ours(paths):
+        """Whether all of these are inside the folder of made-up files."""
+        return all(isinstance(p, (str, os.PathLike)) and
+                   os.path.normpath(os.fspath(p)).startswith(FILES + os.sep) for p in paths)
 
     @staticmethod
     def _writes(args):
         path, mode, flags = (*args, None, None, None)[:3]
-        if path == os.devnull or isinstance(path, str) and path in MAKING:
+        if path == os.devnull:
             return False
         if isinstance(mode, str):
             return any(c in mode for c in "wax+")

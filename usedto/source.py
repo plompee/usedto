@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import ast
 import difflib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .runner import Target
+
+FILES = 200  # project files to read for one compared file
 
 
 @dataclass
@@ -27,6 +29,8 @@ class Class:
     params: list[Param] = field(default_factory=list)
     members: list[str] = field(default_factory=list)  # for enums
     abstract: bool = False
+    home: str = ""  # the import name of its file, if that is not the file being compared
+    shape: tuple = ()  # what an abstract class promises: (name, is a method, type hint)
     bases: list[str] = field(default_factory=list)
     init: ast.AST | None = None  # the __init__ method, which shows what its parameters are used for
     has: set[str] = field(default_factory=set)  # names of its methods and attributes
@@ -45,7 +49,7 @@ class Function:
         return Target(
             self.name, self.kind,
             tuple(p.name for p in self.params if p.kind in ("args", "kwargs")),
-            tuple(p.name for p in self.params if p.kind == "positional"),
+            tuple(p.name for p in self.params if p.kind in ("positional", "normal")),
         )  # fmt: skip
 
 
@@ -62,14 +66,20 @@ class Change:
 
 
 class Module:
-    def __init__(self, source: str):
-        self.source = source
+    """One file. With a path, it also knows the classes and constants of the project files it imports."""
+
+    def __init__(self, source: str, path=None, top=None, loaded=None):
+        self.source, self.path, self.top = source, path, top
+        self.loaded = {} if loaded is None else loaded
         self.tree = ast.parse(source)
         self.functions: dict[str, Function] = {}
         self.classes: dict[str, Class] = {}
         self.constants: dict[str, str] = {}
         self.aliases: dict[str, ast.expr] = {}
         self.executable = _executable(compile(source, "<module>", "exec"))
+        if path is not None:
+            self.loaded[path] = self
+            self._imports()
         self._walk(self.tree.body, "")
         for node in self.tree.body:
             targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, "target", None)]
@@ -87,6 +97,40 @@ class Module:
                 self._walk(node.body, f"{prefix}{node.name}.")
             elif isinstance(node, (ast.If, ast.Try)) and not prefix:
                 self._walk(node.body, prefix)
+
+    def _imports(self):
+        for node in ast.walk(self.tree):
+            if isinstance(node, ast.ImportFrom):
+                base = self.path.parent
+                for _ in range(node.level - 1):
+                    base = base.parent
+                names = [node.module] if node.module else []
+                # `from . import cart` names a file, and `from .cart import Item` something in a file.
+                names += [".".join(filter(None, [node.module, a.name])) for a in node.names]
+            elif isinstance(node, ast.Import):
+                base, names = None, [a.name for a in node.names]
+            else:
+                continue
+            for name in names:
+                place = (base if base and getattr(node, "level", 0) else self.top).joinpath(*name.split("."))
+                for file in (place.with_suffix(".py"), place / "__init__.py"):
+                    if file.is_file():
+                        self._borrow(file)
+
+    def _borrow(self, file):
+        other = self.loaded.get(file)
+        if other is None:
+            if len(self.loaded) > FILES:
+                return
+            try:
+                other = Module(file.read_text("utf-8"), file, self.top, self.loaded)
+            except (SyntaxError, UnicodeDecodeError, OSError):
+                return
+        home = import_name(file, self.top)
+        for name, info in other.classes.items():
+            self.classes.setdefault(name, info if info.home else replace(info, home=home))
+        for name, value in other.aliases.items():
+            self.aliases.setdefault(name, value)
 
     def _tuple_fields(self, node):
         """The field names in namedtuple("X", "a b c"), which may have been given a name first."""
@@ -150,6 +194,11 @@ class Module:
         info.abstract = "Protocol" in bases or any(
             "abstractmethod" in [_last_name(d) for d in getattr(n, "decorator_list", [])] for n in node.body)
         info.bases = bases
+        info.shape = tuple(
+            (n.name, not {"property", "cached_property"} & {_last_name(d) for d in n.decorator_list}, n.returns)
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) else (n.target.id, False, n.annotation)
+            for n in node.body if isinstance(n, ast.FunctionDef) and not n.name.startswith("__")
+            or isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name))
         info.has = {getattr(n, "name", "") for n in node.body} | {
             n.attr for n in ast.walk(node) if isinstance(n, ast.Attribute) and getattr(n.value, "id", "") == "self"}
         for base in bases:
@@ -182,6 +231,19 @@ class Module:
         if rest and not info.members and not info.abstract:
             shell = ast.Module(body=rest + [ast.Expr(d) for d in node.decorator_list], type_ignores=[])
             self.functions[info.name] = Function(info.name, "class", info.params, node, _print(shell))
+
+
+def import_root(root, file):
+    """The first folder above a file that is not a package. Its files are imported by their path below it."""
+    top = file.parent
+    while (top / "__init__.py").exists() and top != root:
+        top = top.parent
+    return top
+
+
+def import_name(file, top):
+    parts = list(file.relative_to(top).with_suffix("").parts)
+    return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
 
 def params_of(args: ast.arguments) -> list[Param]:

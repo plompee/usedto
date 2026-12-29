@@ -28,7 +28,8 @@ watch({plan!r}, {out!r})
 
 
 def record(command, root, targets, timeout=600):
-    """targets: {file: {function name: parameter names}}. Returns {function name: [inputs]} per file."""
+    """targets: {file: {function name: parameter names}}. Returns {function name: [inputs]} per file, the exit
+    code, and the folders the tests were imported from, because the inputs may use classes defined there."""
     with tempfile.TemporaryDirectory() as folder:
         here = str(pathlib.Path(__file__).resolve().parent.parent)
         plan = pathlib.Path(folder, "plan.json")
@@ -42,7 +43,11 @@ def record(command, root, targets, timeout=600):
             with contextlib.suppress(Exception):
                 for key, calls in pickle.loads(file.read_bytes()).items():
                     found.setdefault(key, []).extend(calls)
-        return {(os.path.realpath(f), n): calls[:LIMIT] for (f, n), calls in found.items()}, done.returncode
+        folders = set()
+        for file in pathlib.Path(folder).glob("paths-*.json"):
+            folders.update(json.loads(file.read_text()))
+        return ({(os.path.realpath(f), n): calls[:LIMIT] for (f, n), calls in found.items()}, done.returncode,
+                sorted(folders))
 
 
 def watch(plan, out):
@@ -83,6 +88,8 @@ def watch(plan, out):
         sys.setprofile(None)
         if any(calls.values()):
             pathlib.Path(out, f"calls-{os.getpid()}.pickle").write_bytes(pickle.dumps(calls))
+            near = [p for p in sys.path if os.path.realpath(p or ".").startswith(os.path.realpath("."))]
+            pathlib.Path(out, f"paths-{os.getpid()}.json").write_text(json.dumps([os.path.realpath(p or ".") for p in near]))
 
     atexit.register(save)
     threading.setprofile(on_call)

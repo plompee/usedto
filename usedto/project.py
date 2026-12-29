@@ -6,6 +6,7 @@ import io
 import os
 import pathlib
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -14,7 +15,7 @@ from dataclasses import dataclass, field
 
 from .explore import Result, explore
 from .record import record
-from .source import Module, compare
+from .source import Module, compare, import_name, import_root
 from .worker import Worker
 
 
@@ -29,6 +30,8 @@ class FileReport:
     added: list[str] = field(default_factory=list)
     removed: list[str] = field(default_factory=list)
     note: str = ""
+    module: str = ""  # its import name
+    homes: dict[str, str] = field(default_factory=dict)  # its functions and classes, and where the borrowed ones live
 
 
 @dataclass
@@ -78,14 +81,16 @@ def run(folder=".", spec=None, only=None, tests=None, seconds=3.0, python=None, 
             file = FileReport(path)
             report.files.append(file)
             try:
-                old, new = (Module((r / path).read_text("utf-8")) for r in (old_root, new_root))
+                old, new = (_module(r, path) for r in (old_root, new_root))
             except (SyntaxError, UnicodeDecodeError, OSError) as error:
                 file.note = f"could not be read: {error}"
                 continue
+            file.module = import_name(new_root / path, new.top)
+            file.homes = {**{n: c.home for n, c in new.classes.items()}, **{n: "" for n in new.functions}}
             changes, file.added, file.removed = compare(old, new)
             jobs += [(file, path, change, old, new) for change in changes]
 
-        recorded = {}
+        recorded, folders = {}, []
         if tests and jobs:
             say(f"Running your tests to collect real inputs: {tests}")
             wanted = {}
@@ -95,7 +100,7 @@ def run(folder=".", spec=None, only=None, tests=None, seconds=3.0, python=None, 
                     names.insert(0, "self")
                 called = f"{change.name}.__init__" if change.old.kind == "class" else change.name
                 wanted.setdefault(str(new_root / path), {})[called] = names
-            recorded, code = record(tests, new_root, wanted)
+            recorded, code, folders = record(tests, new_root, wanted)
             report.recorded = sum(map(len, recorded.values()))
             if code:
                 report.note = f"The test command ended with code {code}."
@@ -107,7 +112,7 @@ def run(folder=".", spec=None, only=None, tests=None, seconds=3.0, python=None, 
             say(f"Comparing {change.name}")
             with lock:
                 workers = idle[path].pop() if idle.get(path) else None
-            workers = workers or [_worker(r, path, python) for r in (old_root, new_root)]
+            workers = workers or [_worker(r, path, python, folders) for r in (old_root, new_root)]
             try:
                 return explore(change, old, new, *workers, recorded=real, seconds=seconds)
             except ImportError as error:
@@ -152,20 +157,24 @@ def _export(root, ref, target):
 
 
 def _python(root):
-    for folder in filter(None, [os.environ.get("VIRTUAL_ENV"), root / ".venv", root / "venv"]):
+    folders = [root / ".venv", root / "venv"]
+    active = os.environ.get("VIRTUAL_ENV")
+    if active:
+        # If the active one only holds this tool, as with pre-commit, the project's own comes first.
+        folders.insert(2 if os.path.realpath(active) == os.path.realpath(sys.prefix) else 0, active)
+    for folder in folders:
         for name in ("bin/python", "Scripts/python.exe"):
             if (pathlib.Path(folder) / name).exists():
                 return str(pathlib.Path(folder) / name)
     return None
 
 
-def _worker(root, path, python):
-    """Work out the import name: the file's place below the first folder that is not a package."""
+def _module(root, path):
     file = root / path
-    top = file.parent
-    while (top / "__init__.py").exists() and top != root:
-        top = top.parent
-    parts = list(file.relative_to(top).with_suffix("").parts)
-    if parts[-1] == "__init__":
-        parts.pop()
-    return Worker(top, ".".join(parts), file, *([python] if python else []))
+    return Module(file.read_text("utf-8"), file, import_root(root, file))
+
+
+def _worker(root, path, python, folders=()):
+    file = root / path
+    top = import_root(root, file)
+    return Worker(top, import_name(file, top), file, python or sys.executable, folders)

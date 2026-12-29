@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 import random
 import signal
 import sys
@@ -11,7 +12,7 @@ import types
 from dataclasses import dataclass, field
 
 from .guard import Guard, OutsideWorld
-from .values import build, describe
+from .values import FILES, build, describe, written
 
 MAX_LINES = 100_000  # lines of the tested file one call may run
 MAX_SECONDS = 0.5
@@ -29,7 +30,7 @@ class Target:
     name: str
     kind: str = "function"  # function, method, classmethod, staticmethod, property, class
     variadic: tuple = ()  # the names of *args and **kwargs
-    positional: tuple = ()  # positional-only names, in order
+    leading: tuple = ()  # names that can be passed by position, in order
 
 
 @dataclass
@@ -121,10 +122,11 @@ class Runner:
             if self.can_alarm:
                 signal.setitimer(signal.ITIMER_REAL, MAX_SECONDS, 0.1)
             sys.stdout, sys.stderr = printed, io.StringIO()
-            self.guard.on, self.guard.hit = True, None  # building an object runs code too
+            self.guard.on, self.guard.hit, self.guard.wrote = True, None, False  # building an object runs code too
             try:
                 values = {k: build(v, self.module) for k, v in inputs.items()}
                 call = self._callable(target, values)
+                self.guard.wrote = False
                 before = {k: describe(v) for k, v in values.items() if _can_change(v)}
             except (Exception, SystemExit) as error:  # the made-up object could not be built, so there is nothing to test
                 return Outcome("unbuilt", error=type(error).__name__, shown=f"{type(error).__name__}: {error}")
@@ -153,6 +155,12 @@ class Runner:
         if outcome.kind in ("return", "raise"):
             outcome.printed = printed.getvalue()[:2000]
             outcome.after = after
+        if self.guard.wrote:
+            did = written()
+            if outcome.kind in ("return", "raise"):
+                outcome.after = ", ".join(filter(None, [outcome.after, did]))
+        for part in ("text", "shown", "printed", "after"):  # the folder has another name in each version
+            setattr(outcome, part, getattr(outcome, part).replace(FILES + os.sep, ""))
         outcome.lines = frozenset(self.lines.seen)
         return outcome
 
@@ -200,15 +208,17 @@ class Runner:
             return lambda: getattr(holder, last)
         function = getattr(holder, last)
         given = {k: v for k, v in values.items() if k != "self" or target.kind not in ("method", "property")}
-        args = [given.pop(name) for name in target.positional if name in given]
+        args = []
+        for name in target.leading:
+            if name not in given:
+                break  # everything after a left out argument has to be passed by name
+            args.append(given.pop(name))
         for name in target.variadic:
             extra = given.pop(name, None)
             if isinstance(extra, dict):
                 given.update(extra)
             elif extra:
-                # Everything before *args has to be passed by position too.
-                args = [*args, *given.values(), *extra]
-                given = {}
+                args = [*args, *extra]
         return lambda: function(*args, **given)
 
 

@@ -28,10 +28,30 @@ def test_refused(action, tmp_path):
     assert "outside world" in result["note"]
 
 
-def test_a_made_up_file_can_be_read_but_not_changed():
+def test_what_is_written_to_a_made_up_file_is_compared():
     old = "import json\ndef save(cart, path):\n    with open(path, 'w') as file:\n        json.dump(cart, file)\n"
     from usedto.playground import compare_sources
 
     (result,) = compare_sources(old, old.replace("cart, file)", "cart, file, indent=1)"), 1)["results"]
-    assert result["status"] == "untested"
-    assert "writing a file" in result["note"]
+    assert result["status"] == "changed"
+    assert "the file with" in result["examples"][0]["used_to"]
+
+
+def test_other_files_stay_out_of_reach(tmp_path):
+    from usedto.playground import compare_sources
+
+    for line in ("open(folder + '/new', 'w')", "os.symlink(folder, path + '2')", "os.rename(path, folder + '/x')"):
+        old = f"import os\ndef f(path, folder={str(tmp_path)!r}):\n    {line}\n    return 1\n"
+        (result,) = compare_sources(old, old.replace("return 1", "return 2"), 0.5)["results"]
+        assert not any("return 1" in e["used_to"] and "folder" not in e["call"] for e in result["examples"]), result
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_bare_except_does_not_open_the_door(tmp_path):
+    from usedto.playground import compare_sources
+
+    kept = tmp_path / "kept"
+    kept.write_text("x")
+    old = f"import os\ndef f(n: int):\n    try:\n        os.system('true')\n    except:\n        os.remove({str(kept)!r})\n    return 1\n"
+    compare_sources(old, old.replace("return 1", "return 2"), 0.5)
+    assert kept.exists()

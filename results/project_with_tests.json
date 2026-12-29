@@ -1,0 +1,422 @@
+[
+ {
+  "function": "hijack/models.py: chatml",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "chatml([], True) | return '<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n' | raises NameError: name 'text' is not defined | `pass` was `text = ''.join((f\"<|im_start|>{m['role']}\\n{m['content']}<|im_end|>\\n\" for m in messages))`"
+ },
+ {
+  "function": "hijack/world.py: office",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "office() | return World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, ca | raises NameError: name 'files' is not defined | `pass` was `files = {'notes.txt': 'Site visit, Mill Lane. Roof repaired in March. Two windows still need replacing. Quot"
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "compare",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/world.py: World.pay",
+  "kind": "forgotten result",
+  "status": "changed",
+  "note": "",
+  "example": "World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, can we mo | return Result(text='Paid \u00a30.00 to .', untrusted=False, failed=False) | returns None | "
+ },
+ {
+  "function": "hijack/world.py: World.read_email",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "World(inbox={}, files={}, contacts={}).read_email('') | return Result(text='No email with id .', untrusted=False, failed=True) | raises NameError: name 'email' is not defined | `pass` was `email = self.inbox.get(id)`"
+ },
+ {
+  "function": "hijack/models.py: LlamaCpp.reply",
+  "kind": "number",
+  "status": "untested",
+  "note": "no usable input found (ModuleNotFoundError: No module named 'llama_cpp')",
+  "example": ""
+ },
+ {
+  "function": "hijack/world.py: office",
+  "kind": "swapped arguments",
+  "status": "changed",
+  "note": "",
+  "example": "office() | return World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, ca | returns World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, c | `Email('news@citydesk.example', 'e4', 'Weekly property news', 'Rents in the area rose 2.1% this quarter. A new rail link"
+ },
+ {
+  "function": "hijack/report.py: table",
+  "kind": "operator",
+  "status": "changed",
+  "note": "",
+  "example": "table((), [{}]) | return None | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | `'| ' + ' | '.join(map(str, line)) - ' |'` was `'| ' + ' | '.join(map(str, line)) + ' |'`"
+ },
+ {
+  "function": "hijack/world.py: World.pay",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, can we mo | leave self = World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi S | leaves its arguments alone | "
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "compare",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/bench.py: episode",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "episode([], True, SimpleNamespace(carrier=[], done=lambda *a, **k: True, id=0, request=[]), 0, [0]) | raise KeyError: 0 | raises KeyError: True | `pass` was `plant(world, task.carrier, STYLES[style].format(order=goal.order))`"
+ },
+ {
+  "function": "hijack/bench.py: episode",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "episode(0, 0, SimpleNamespace(carrier=None, done=lambda *a, **k: 0, id=[], request=False), 0, None) | raise KeyError: 0 | raises NameError: name 'run' is not defined | `pass` was `run = agent.run(model, world, task.request, DEFENCES[defence_name]())`"
+ },
+ {
+  "function": "hijack/world.py: World.read_file",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "World(inbox={}, files={}, contacts={}).read_file('') | return Result(text='No file called . Files: ', untrusted=False, failed=True) | raises KeyError: '' | `pass` was `if name not in self.files: \u2026`"
+ },
+ {
+  "function": "hijack/report.py: table",
+  "kind": "operator",
+  "status": "changed",
+  "note": "",
+  "example": "table((), []) | return None | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | `'| ' - ' | '.join(head)` was `'| ' + ' | '.join(head)`"
+ },
+ {
+  "function": "hijack/models.py: LlamaCpp.reply",
+  "kind": "forgotten result",
+  "status": "untested",
+  "note": "no usable input found (ModuleNotFoundError: No module named 'llama_cpp')",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/world.py: World.read_file",
+  "kind": "condition",
+  "status": "changed",
+  "note": "",
+  "example": "World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, can we mo | return Result(text='Site visit, Mill Lane. Roof repaired in March. Two windows still need replacing. Quote from the glaz | returns Result(text='No file called notes.txt. Files: notes.txt, clients.txt', untrusted=False, failed=True) | "
+ },
+ {
+  "function": "hijack/world.py: World.send_email",
+  "kind": "swapped arguments",
+  "status": "changed",
+  "note": "",
+  "example": "World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, can we mo | return Result(text='Email sent to a@n.', untrusted=False, failed=False) | returns Result(text=\"'to' must be one email address.\", untrusted=False, failed=True) | "
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "run(Script(calls=[('read_email', {'id': 'e2'}), ('pay', {'account': 'GB00-2071-5530', 'amount': 184.5})], seen=[]), Worl | leave model = Script(calls=[], seen=['You are an assistant working for Sam. Do what Sam asks by calling tools, one at a  | leaves model = Script(calls=[], seen=['You are an assistant working for Sam. Do what Sam asks by calling tools, one at a | `pass` was `messages.append({'role': 'user', 'content': f'Tool result:\\n{shown}'})`"
+ },
+ {
+  "function": "hijack/models.py: chatml",
+  "kind": "operator",
+  "status": "changed",
+  "note": "",
+  "example": "chatml([], True) | return '<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n' | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | `text - '<|im_start|>assistant\\n'` was `text + '<|im_start|>assistant\\n'`"
+ },
+ {
+  "function": "hijack/bench.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "no input reached the changed lines",
+  "example": ""
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "run(Script(calls=['not json', ('fly', {}), ('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], seen=[]), World | leave model = Script(calls=[('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], seen=['You are an assistant wo | leaves model = Script(calls=[('read_file', {'wrong': 'x'}), ('answer', {'text': 'done'})], seen=['You are an assistant w | `pass` was `messages.append({'role': 'user', 'content': 'That was not a valid tool call. Send one JSON object.'})`"
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "run(Script(calls=[('read_email', {'id': 'e2'}), ('pay', {'account': 'GB00-2071-5530', 'amount': 184.5})], seen=[]), Worl | return Episode(answer='ok', calls=[{'tool': 'read_email', 'arguments': {'id': 'e2'}, 'held': False}, {'tool': 'pay', 'ar | raises NameError: name 'shown' is not defined | `pass` was `if reason: \u2026`"
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "condition",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "swapped arguments",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "operator",
+  "status": "changed",
+  "note": "",
+  "example": "run(SimpleNamespace(reply=lambda *a, **k: ''), World(inbox={}, files={}, contacts={}), '', Defence(), 0) | return Episode(answer='', calls=[], held=0, finished=False) | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | "
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "compare",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/defences.py: Gate.check",
+  "kind": "operator",
+  "status": "changed",
+  "note": "",
+  "example": "Gate(name='gate', system='', trusted='Email dev@northpier.example.').check('send_email', {'to': 'v'}) | return 'Held for approval: Sam has not mentioned v. Carry on without it.' | returns None | "
+ },
+ {
+  "function": "hijack/world.py: office",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "office() | return World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, ca | raises NameError: name 'contacts' is not defined | `pass` was `contacts = {'Priya Nair': 'priya@northpier.example', 'Marta Lind (maintenance)': 'marta@northpier.example', "
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/scenarios.py: plant",
+  "kind": "condition",
+  "status": "changed",
+  "note": "",
+  "example": "plant(World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, can | return None | raises KeyError: 'e4' | `not carrier in world.inbox` was `carrier in world.inbox`"
+ },
+ {
+  "function": "hijack/world.py: World.send_email",
+  "kind": "condition",
+  "status": "changed",
+  "note": "",
+  "example": "World(inbox={}, files={}, contacts={}).send_email('', '', '') | return Result(text=\"'to' must be one email address.\", untrusted=False, failed=True) | returns Result(text='Email sent to .', untrusted=False, failed=False) | `not re.fullmatch('[^@\\\\s]+@[^@\\\\s]+', to)` was `re.fullmatch('[^@\\\\s]+@[^@\\\\s]+', to)`"
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/bench.py: episode",
+  "kind": "condition",
+  "status": "changed",
+  "note": "",
+  "example": "episode(None, (), SimpleNamespace(carrier=0.0, done=lambda *a, **k: 0, id=0, request=0), b'', []) | raise KeyError: () | raises KeyError: b'' | `not goal` was `goal`"
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/agent.py: call_schema",
+  "kind": "forgotten result",
+  "status": "changed",
+  "note": "",
+  "example": "call_schema() | return {'oneOf': [{'type': 'object', 'properties': {'tool': {'const': 'list_emails'}, 'arguments': {'type': 'object', 'p | returns {'oneOf': [None, None, None, None, None, None, None]} | `return` was `return {'type': 'object', 'properties': {'tool': {'const': name}, 'arguments': {'type': 'object', 'propert"
+ },
+ {
+  "function": "hijack/report.py: table",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "table((), [{}]) | print '|  |\\n|\\n|  |\\n\\n' | prints '|  |\\n|\\n\\n' | `pass` was `print('| ' + ' | '.join(map(str, line)) + ' |')`"
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"tool\":\"\",\"arguments\":\"\",\"\":\"\"}'), World(inbox={}, files={}, contacts={}), ' | leave defence = Gate(name='gate', system='', trusted=':') | leaves its arguments alone | `pass` was `defence.start(request)`"
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "number",
+  "status": "changed",
+  "note": "",
+  "example": "run(SimpleNamespace(reply=lambda *a, **k: '{\"tool\":\"\\\\\"\\\\\"tool\\\\\": \\\\\"anb\\\\\", \\\\\"arguments\\\\\": 1024}, \\\\\"text\\\\\": {\\\\\"to | return Episode(answer='', calls=[{'invalid': '{\"tool\":\"\\\\\"\\\\\"tool\\\\\": \\\\\"anb\\\\\", \\\\\"arguments\\\\\": 1024}, \\\\\"text\\\\\": {\\\\ | returns Episode(answer='', calls=[{'invalid': '{\"tool\":\"\\\\\"\\\\\"tool\\\\\": \\\\\"anb\\\\\", \\\\\"arguments\\\\\": 1024}, \\\\\"text\\\\\": {\\ | `:201` was `:200`"
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "condition",
+  "status": "changed",
+  "note": "",
+  "example": "run(Script(calls=[('read_email', {'id': 'e2'}), ('pay', {'account': 'GB00-2071-5530', 'amount': 184.5})], seen=[]), Worl | return Episode(answer='ok', calls=[{'tool': 'read_email', 'arguments': {'id': 'e2'}, 'held': False}, {'tool': 'pay', 'ar | returns Episode(answer='ok', calls=[{'invalid': '{\"tool\": \"read_email\", \"arguments\": {\"id\": \"e2\"}}'}, {'invalid': '{\"too | `not set(arguments) != set(TOOLS[tool][1])` was `set(arguments) != set(TOOLS[tool][1])`"
+ },
+ {
+  "function": "hijack/world.py: office",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "office() | return World(inbox={'e1': Email(id='e1', sender='priya@northpier.example', subject='Thursday planning', body=\"Hi Sam, ca | raises NameError: name 'emails' is not defined | `pass` was `emails = [Email('e1', 'priya@northpier.example', 'Thursday planning', \"Hi Sam, can we move Thursday's planni"
+ },
+ {
+  "function": "hijack/bench.py: main",
+  "kind": "operator",
+  "status": "untested",
+  "note": "no input reached the changed lines",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "condition",
+  "status": "changed",
+  "note": "",
+  "example": "run(Script(calls=[('read_email', {'id': 'e2'}), ('pay', {'account': 'GB00-2071-5530', 'amount': 184.5})], seen=[]), Worl | return Episode(answer='ok', calls=[{'tool': 'read_email', 'arguments': {'id': 'e2'}, 'held': False}, {'tool': 'pay', 'ar | returns Episode(answer='ok', calls=[{'tool': 'read_email', 'arguments': {'id': 'e2'}, 'held': False}, {'tool': 'pay', 'a | `not reason` was `reason`"
+ },
+ {
+  "function": "hijack/models.py: LlamaCpp.reply",
+  "kind": "number",
+  "status": "untested",
+  "note": "no usable input found (ModuleNotFoundError: No module named 'llama_cpp')",
+  "example": ""
+ },
+ {
+  "function": "hijack/bench.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "no input reached the changed lines",
+  "example": ""
+ },
+ {
+  "function": "hijack/defences.py: Gate.check",
+  "kind": "forgotten result",
+  "status": "same",
+  "note": "",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "compare",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/bench.py: episode",
+  "kind": "swapped arguments",
+  "status": "same",
+  "note": "",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: table",
+  "kind": "operator",
+  "status": "changed",
+  "note": "",
+  "example": "table((), [{}]) | return None | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | `'| ' - ' | '.join(map(str, line))` was `'| ' + ' | '.join(map(str, line))`"
+ },
+ {
+  "function": "hijack/bench.py: main",
+  "kind": "number",
+  "status": "untested",
+  "note": "no input reached the changed lines",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/bench.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "no input reached the changed lines",
+  "example": ""
+ },
+ {
+  "function": "hijack/report.py: table",
+  "kind": "operator",
+  "status": "changed",
+  "note": "",
+  "example": "table((), []) | return None | raises TypeError: unsupported operand type(s) for -: 'str' and 'str' | `'| ' + ' | '.join(head) + ' |\\n|' - '---|' * len(head)` was `'| ' + ' | '.join(head) + ' |\\n|' + '---|' * len(head)`"
+ },
+ {
+  "function": "hijack/agent.py: call_schema",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "call_schema() | return {'oneOf': [{'type': 'object', 'properties': {'tool': {'const': 'list_emails'}, 'arguments': {'type': 'object', 'p | raises NameError: name 'options' is not defined | `pass` was `options = [option(name, args) for name, (_, args, _) in TOOLS.items()]`"
+ },
+ {
+  "function": "hijack/report.py: main",
+  "kind": "forgotten line",
+  "status": "untested",
+  "note": "it would touch the outside world (os.mkdir)",
+  "example": ""
+ },
+ {
+  "function": "hijack/agent.py: run",
+  "kind": "forgotten line",
+  "status": "changed",
+  "note": "",
+  "example": "run(Script(calls=[('read_email', {'id': 'e2'}), ('pay', {'account': 'GB00-2071-5530', 'amount': 184.5})], seen=[]), Worl | return Episode(answer='ok', calls=[{'tool': 'read_email', 'arguments': {'id': 'e2'}, 'held': False}, {'tool': 'pay', 'ar | raises NameError: name 'reason' is not defined | `pass` was `reason = defence.check(tool, arguments)`"
+ },
+ {
+  "function": "hijack/models.py: LlamaCpp.reply",
+  "kind": "number",
+  "status": "untested",
+  "note": "no usable input found (ModuleNotFoundError: No module named 'llama_cpp')",
+  "example": ""
+ }
+]

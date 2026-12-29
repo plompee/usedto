@@ -110,6 +110,7 @@ def _cell(text):
 def as_json(report: Report) -> str:
     data = asdict(report)
     for file in data["files"]:
+        del file["module"], file["homes"]
         for r in file["results"]:
             for e in r["examples"]:
                 del e["inputs"]

@@ -15,6 +15,7 @@ from .values import Make, Special, show
 BATCH = 40  # at most; slow code gets smaller batches, so the time limit holds
 QUIET = 2000  # once a difference is known, stop after this many inputs in a row that did nothing new
 HOPELESS = 8000  # give up after this many inputs if none of them could be used
+OWN_FILE = "an open file number"  # says more about the made-up input than about the code
 CALLERS = 6  # functions to try instead, if the changed one shows nothing
 WITNESSES = 30  # inputs with equal results, kept to check explanations
 UNSUPPORTED = ("TypeError", "AttributeError", "NameError", "RecursionError")
@@ -53,6 +54,15 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
     So if calling it directly shows nothing, its callers get a turn.
     """
     result = _search(change, old_module, new_module, old, new, recorded, seconds, limit, seed)
+    needs, gone = _signature(change.old, change.new)
+    notes = [result.note] if result.note else []
+    if needs and result.examples:
+        missing = [e for e in result.examples if "missing" in e.now and "required" in e.now]
+        result.examples = [e for e in result.examples if e not in missing[1:]]  # these all say the same
+        notes.append(f"calls now also need {_and(needs)}")
+    if gone:
+        notes.append(f"calls that pass {_and(gone)} by name no longer work")
+    result.note = ", and ".join(notes)
     if result.status == "changed":
         return result
     others = {n for n, f in old_module.functions.items()
@@ -76,6 +86,10 @@ def explore(change: Change, old_module: Module, new_module: Module, old, new, re
         if result.status == "changed":
             break
     return result
+
+
+def _and(names):
+    return " and ".join(f"`{n}`" for n in names)
 
 
 def _lines(module, names):
@@ -109,12 +123,12 @@ def _search(change, old_module, new_module, old, new, recorded, seconds, limit, 
                 inputs[p.name] = {}
             elif p.required or rng.random() < 0.6:
                 inputs[p.name] = guesser.make(kinds[p.name])
-        return inputs
+        return _tidy(function, inputs)
 
     def compare(batch, exact=False):
         # Both versions get the inputs before either is asked for its answers, so they work side by side.
         old.send(change.old.target, batch, exact)
-        new.send(change.new.target, batch, exact)
+        new.send(change.old.target, batch, exact)  # the old names say what is what
         return list(zip(batch, old.receive(), new.receive()))
 
     def explain(inputs, wanted):
@@ -161,7 +175,8 @@ def _search(change, old_module, new_module, old, new, recorded, seconds, limit, 
                     continue
             if "refused" in (a.kind, b.kind):
                 refused += 1
-                refusal = a.shown if a.kind == "refused" else b.shown
+                reason = a.shown if a.kind == "refused" else b.shown
+                refusal = refusal if reason == OWN_FILE and refusal else reason
                 continue
             if "slow" in (a.kind, b.kind) and a.kind == b.kind:
                 slow += 1
@@ -200,7 +215,7 @@ def _search(change, old_module, new_module, old, new, recorded, seconds, limit, 
     if not result.examples and (usable == 0 or missed):
         result.status = "untested"
         result.note = (f"it would touch the outside world ({refusal})" if refused
-                       else "it ran too long on every input" if slow
+                       else "it ran too long on every input" if slow and not usable
                        else "no input reached the changed lines" if usable
                        else f"no usable input found{f' ({built_error})' if built_error else ''}")
     elif not result.examples and refused:
@@ -257,10 +272,41 @@ def _examples(result, groups, change, compare, ends, explain):
                 example.why = explain(example.inputs, olds[example.call])
 
 
+def _tidy(function, inputs):
+    """After a left out argument, nothing else can be passed by position."""
+    gap = False
+    for p in function.params:
+        if p.kind in ("positional", "normal") and p.name not in inputs:
+            gap = True
+        elif gap and p.kind == "positional":
+            del inputs[p.name]
+        elif gap and p.kind == "args" and inputs.get(p.name):
+            inputs[p.name] = []
+    return inputs
+
+
+def _signature(old, new):
+    """What a changed list of parameters means for existing calls: (names it now needs, names that are gone)."""
+    leading = [p for p in old.params if p.kind in ("positional", "normal")]
+    names = {p.name for p in old.params}
+    needs, place = [], 0
+    for p in new.params:
+        if p.kind in ("positional", "normal"):
+            if p.required and (place >= len(leading) or not leading[place].required):
+                needs.append(p.name)
+            place += 1
+        elif p.required and p.name not in names:
+            needs.append(p.name)
+    taken = {p.name for p in new.params}
+    open_ended = any(p.kind == "kwargs" for p in new.params)
+    gone = [p.name for p in old.params if p.kind in ("normal", "keyword") and p.name not in taken and not open_ended]
+    return needs, gone
+
+
 def _boil_down(inputs, still, change, ends):
     needed = {p.name for p in change.old.params if p.required}
     for _ in range(60):
-        candidates = [{k: v for k, v in inputs.items() if k != name} for name in inputs
+        candidates = [_tidy(change.old, {k: v for k, v in inputs.items() if k != name}) for name in inputs
                       if name not in needed and name != "self"]
         for name, value in inputs.items():
             candidates += [{**inputs, name: less} for less in smaller(value)]
@@ -389,7 +435,7 @@ def _pool(change, old_module, new_module, edited=None):
     nodes = [change.old.node, change.new.node]
     nodes += [edited.old.node, edited.new.node] if edited else []
     for module, function in ((old_module, change.old), (new_module, change.new)):
-        names = {getattr(n, "id", "") for n in ast.walk(function.node)}
+        names = {getattr(n, "id", getattr(n, "attr", "")) for n in ast.walk(function.node)}
         nodes += [node for name, node in module.aliases.items() if name in names]
         # Limits are often in a helper that the function calls.
         nodes += [f.node for n, f in module.functions.items() if n in names]

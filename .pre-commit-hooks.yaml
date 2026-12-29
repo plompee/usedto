@@ -1,0 +1,9 @@
+- id: usedto
+  name: usedto
+  description: Show what the changed Python functions used to do, and what they do now
+  entry: usedto --seconds 3
+  language: python
+  types: [python]
+  pass_filenames: false
+  require_serial: true
+  verbose: true

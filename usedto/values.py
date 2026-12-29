@@ -6,6 +6,7 @@ import asyncio
 import atexit
 import enum
 import hashlib
+import importlib
 import inspect
 import io
 import itertools
@@ -24,27 +25,46 @@ def a_file(content=""):
     """The path of a file with this content. The same content always gives the same path."""
     data = content if isinstance(content, bytes) else content.encode("utf-8", "replace")
     path = os.path.join(FILES, hashlib.sha256(data).hexdigest()[:12] + ".txt")
-    if not os.path.exists(path):
-        MAKING.append(path)  # the guard lets this one through
-        try:
-            with open(path, "wb") as file:
-                file.write(data)
-        finally:
-            MAKING.clear()
+    if path not in made:
+        with open(path, "wb") as file:
+            file.write(data)
+        made[path] = data
     return path
 
 
+def written() -> str:
+    """What a call did to the made-up files, in words. Then the folder is emptied for the next call."""
+    said = []
+    for folder, _, names in sorted(os.walk(FILES)):
+        said += [f"a new folder {os.path.relpath(folder, FILES)!r}"] if folder != FILES else []
+        for name in sorted(names):
+            path = os.path.join(folder, name)
+            with open(path, "rb") as file:
+                data = file.read(20_000)
+            if made.get(path) != data:
+                which = "the file" if path in made else f"a new file {os.path.relpath(path, FILES)!r}"
+                said.append(f"{which} with {data.decode('utf-8', 'backslashreplace')!r}")
+    said += ["the file deleted" for path in made if not os.path.exists(path)]
+    forget()
+    return ", ".join(said)
+
+
+def forget():
+    for name in os.listdir(FILES):
+        path = os.path.join(FILES, name)
+        shutil.rmtree(path, True) if os.path.isdir(path) else os.remove(path)
+    made.clear()
+
+
 def _folder():
-    """The command makes one folder for both versions. Without it, this process makes its own."""
-    folder = os.environ.get("USEDTO_FILES")
-    if not folder:
-        folder = tempfile.mkdtemp(prefix="usedto-files-")
-        atexit.register(shutil.rmtree, folder, True)
-    return folder
+    """Every process has its own. The command keeps them all in one place, so that they are cleaned up."""
+    folder = tempfile.mkdtemp(prefix="usedto-files-", dir=os.environ.get("USEDTO_FILES"))
+    atexit.register(shutil.rmtree, folder, True)
+    return os.path.realpath(folder)
 
 
+made: dict[str, bytes] = {}
 FILES = _folder()
-MAKING: list[str] = []
 TOOLS = {"a_file": a_file, "Path": pathlib.Path, "io": io, "re": re, "SimpleNamespace": types.SimpleNamespace}
 PLAIN = (int, float, str, bytes, bool, type(None), complex)
 
@@ -56,6 +76,7 @@ class Make:
     name: str
     kwargs: dict = field(default_factory=dict)
     calls: tuple = ()  # (method, arguments) pairs, to be called right after building it
+    home: str = ""  # the import name of the file it is defined in, if that is not the compared file
 
 
 @dataclass
@@ -64,6 +85,7 @@ class Member:
 
     name: str
     member: str
+    home: str = ""
 
 
 @dataclass
@@ -100,12 +122,12 @@ def build(value, module):
     if kind is Recorded:
         return pickle.loads(value.data)
     if kind is Member:
-        return getattr(getattr(module, value.name), value.member)
+        return getattr(_look_up(value, module), value.member)
     if kind is Special:
         parts = {f"_{i}": build(part, module) for i, part in enumerate(value.parts)}
         return eval(value.code.format(*parts), {**TOOLS, **parts})  # noqa: S307 - the code comes from guess.py
     if kind is Make:
-        made = getattr(module, value.name)(**{k: build(v, module) for k, v in value.kwargs.items()})
+        made = _look_up(value, module)(**{k: build(v, module) for k, v in value.kwargs.items()})
         for method, kwargs in value.calls:
             getattr(made, method)(**{k: build(v, module) for k, v in kwargs.items()})
         return made
@@ -114,6 +136,13 @@ def build(value, module):
     if kind is dict:
         return {build(k, module): build(v, module) for k, v in value.items()}
     return value
+
+
+def _look_up(value, module):
+    found = importlib.import_module(value.home) if value.home else module
+    for part in value.name.split("."):
+        found = getattr(found, part)
+    return found
 
 
 def show(value) -> str:

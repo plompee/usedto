@@ -1,0 +1,19 @@
+# Puts a new version on PyPI when a release is published on GitHub.
+# It needs a trusted publisher on PyPI: https://docs.pypi.org/trusted-publishers/
+name: release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv build
+      - run: uv publish

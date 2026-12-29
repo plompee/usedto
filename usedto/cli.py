@@ -7,6 +7,7 @@ import pathlib
 import sys
 
 from . import __version__, report
+from .pin import as_tests
 from .project import Problem, run
 
 EXAMPLES = """examples:
@@ -14,6 +15,8 @@ EXAMPLES = """examples:
   usedto main                     your working copy against main
   usedto main...my-branch         what a branch changes
   usedto --tests "pytest -q"      also use the real inputs your tests send
+  usedto --write-tests tests/test_before.py
+                                  keep the old behaviour as tests
   usedto --check                  exit with code 1 if any behaviour changed (for refactors)
 """
 
@@ -30,6 +33,7 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true", help="exit with code 1 if any behaviour changed")
     parser.add_argument("--format", choices=["text", "markdown", "json"], default="text")
     parser.add_argument("--html", metavar="FILE", help="also write a page to this file")
+    parser.add_argument("--write-tests", metavar="FILE", help="write pytest tests that hold on to the old behaviour")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
 
@@ -50,4 +54,11 @@ def main(argv=None):
     print(writers[args.format](found))
     if args.html:
         pathlib.Path(args.html).write_text(report.page(found), "utf-8")
+    if args.write_tests:
+        text, count, left_out = as_tests(found)
+        if count:
+            pathlib.Path(args.write_tests).write_text(text, "utf-8")
+        said = f"{count} test{'' if count == 1 else 's'} written to {args.write_tests}" if count else "No tests written"
+        print(said + (f", {left_out} example{'' if left_out == 1 else 's'} cannot be written as a test" if left_out else ""),
+              file=sys.stderr)
     return 1 if args.check and any(r.status == "changed" for r in found.results) else 0

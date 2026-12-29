@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ast
+import json
 import random
 import re
+from dataclasses import replace
 
 from .source import Module, Param
 from .values import Make, Member, Recorded, Special
@@ -70,6 +72,8 @@ class Pool:
                 strings += [value, value.lower(), value.upper()]
                 strings += [w for w in re.split(r"[^\w]+", value) if w][:12]
                 strings += [c for c in sorted(set(value)) if not c.isalnum()]
+        self.keys = _unique(k for root in nodes for n in ast.walk(root) for k in _looked_up(n))[:8]
+        self.json = any(_reads_json(n) for root in nodes for n in ast.walk(root))
         self.ints = _unique(ints)
         self.floats = _unique(floats + [float(i) for i in ints])
         self.patterns = [p for p in _unique(patterns) if _compiles(p)]
@@ -354,9 +358,9 @@ class Guesser:
             return Special("re.compile({})", (rng.choice(["a", ".", r"\d+", r"(\w)(\w*)", *pool.patterns]),))
         if head == "object":
             code, parts = [], []
-            for name, method in kind[1]:
+            for name, method, *hint in kind[1]:
                 code.append(f"{name}={'lambda *a, **k: ' if method else ''}{{}}")
-                parts.append(self.make(NAMES.get(name, ANY), depth + 1))
+                parts.append(self.make(hint[0] if hint else NAMES.get(name, ANY), depth + 1))
             return Special(f"SimpleNamespace({', '.join(code)})", tuple(parts))
         if head == "int":
             if pool.ints and rng.random() < 0.5:
@@ -366,6 +370,8 @@ class Guesser:
             if pool.floats and rng.random() < 0.5:
                 return rng.choice(pool.floats)
             return rng.choice(FLOATS) if rng.random() < 0.7 else round(rng.uniform(-50, 200), 2)
+        if head == "str" and pool.json and rng.random() < 0.4:
+            return json.dumps(_plain(self.make(("dict", ("str",), rng.choice([ANY, ("str",), ("dict", ("str",), ANY)])), 1)))
         if head == "str":
             if pool.strings and rng.random() < 0.55:
                 parts = [rng.choice(pool.strings if rng.random() < 0.7 else STRINGS) for _ in range(rng.randint(1, 3))]
@@ -399,31 +405,43 @@ class Guesser:
             return tuple(self.make(k, depth + 1) for k in kind[1:])
         if head == "dict":
             size = rng.choice([0, 1, 2, 3]) if depth < 3 else 0
-            pairs = [(self.make(kind[1], depth + 1), self.make(kind[2], depth + 1)) for _ in range(size)]
+            if kind[1] == ("str",) and pool.keys and depth < 5 and rng.random() < 0.5:
+                # The code looks up these names, and usually needs several of them at once.
+                return {k: self.make(kind[2], depth + 1) for k in pool.keys if rng.random() < 0.85}
+            pairs = [(self._key(kind[1], depth), self.make(kind[2], depth + 1)) for _ in range(size)]
             return {k: v for k, v in pairs if _hashable(k)}
         if head == "class":
             return self.make_object(kind[1], depth + 1)
         return self.make(rng.choice([("int",), ("str",), ("float",), ("bool",), ("none",), ("list", ("int",)),
                                      ("list", ("str",)), ("dict", ("str",), ("int",)), ("bytes",)]), depth + 1)  # fmt: skip
 
+    def _key(self, kind, depth):
+        """Keys that the code looks up are written in the code."""
+        if kind == ("str",) and self.pool.strings and self.rng.random() < 0.6:
+            return self.rng.choice(self.pool.strings)
+        return self.make(kind, depth + 1)
+
     def make_object(self, name, depth=0):
         rng = self.rng
         if self.module.classes[name].members:
-            return Member(name, rng.choice(self.module.classes[name].members))
+            return Member(name, rng.choice(self.module.classes[name].members), self.module.classes[name].home)
         good = self.good.get(name)
         if good and rng.random() < 0.6:
             return rng.choice(good)
         name = rng.choice(self.module.concrete(name))
         info = self.module.classes[name]
+        if info.abstract and info.shape:  # nothing implements it, so make something that looks right
+            return self.make(("object", tuple((n, method, self.read(hint) if hint else ANY)
+                                              for n, method, hint in info.shape)), depth + 1)
         if depth > 4:
-            return Make(name, {})
+            return Make(name, {}, (), info.home)
         kwargs = {}
         for p in info.params:
             if p.kind in ("normal", "keyword") and (p.required or rng.random() < 0.5):
                 key = f"{name}.{p.name}"
                 kind = ("learn", key) if key in self.options else self.type_of(p, info.init, key)
                 kwargs[p.name] = self.make(kind, depth + 1)
-        return Make(name, kwargs)
+        return Make(name, kwargs, (), info.home)
 
     def prepare(self, value, avoid):
         """Many methods only do something interesting after another one, such as load() before get()."""
@@ -438,7 +456,7 @@ class Guesser:
         for name, kinds in self.rng.choices(steps, k=self.rng.choice([1, 1, 2])):
             calls.append((name, {k: self.make(kind, 1) for k, (kind, needed) in kinds.items()
                                  if needed or self.rng.random() < 0.4}))
-        return Make(value.name, value.kwargs, tuple(calls))
+        return replace(value, calls=tuple(calls))
 
     def _steps(self, owner, avoid):
         family, todo = [], [owner]
@@ -468,6 +486,11 @@ class Guesser:
             return rng.choice([value + 1, value - 1, -value, value * 2, value // 2, rng.choice(pool.ints or INTS)])
         if kind is float:
             return rng.choice([value + 1, value / 2, -value, float(round(value)), rng.choice(pool.floats or FLOATS)])
+        if kind is str and pool.json and value[:1] in ("{", "[") and rng.random() < 0.7:
+            try:
+                return json.dumps(self.nudge(json.loads(value), depth))
+            except (ValueError, TypeError):
+                pass
         if kind is str:
             at = rng.randint(0, len(value))
             bit = rng.choice(pool.strings or STRINGS) if rng.random() < 0.6 else rng.choice(STRINGS + FORMATS)
@@ -501,10 +524,10 @@ class Guesser:
             if kwargs:
                 key = rng.choice(list(kwargs))
                 kwargs = {**kwargs, key: self.nudge(kwargs[key], depth + 1)}
-            return Make(value.name, value.kwargs, (*value.calls[:at], (name, kwargs), *value.calls[at + 1:]))
+            return replace(value, calls=(*value.calls[:at], (name, kwargs), *value.calls[at + 1:]))
         if kind is Make and value.kwargs:
             key = rng.choice(list(value.kwargs))
-            return Make(value.name, {**value.kwargs, key: self.nudge(value.kwargs[key], depth + 1)}, value.calls)
+            return replace(value, kwargs={**value.kwargs, key: self.nudge(value.kwargs[key], depth + 1)})
         if kind is Special and value.parts:
             at = rng.randrange(len(value.parts))
             changed = self.nudge(value.parts[at], depth + 1)
@@ -514,7 +537,7 @@ class Guesser:
         if kind is Special and value.code in FUNCTIONS:
             return Special(rng.choice(FUNCTIONS))
         if kind is Member:
-            return Member(value.name, rng.choice(self.module.classes[value.name].members))
+            return replace(value, member=rng.choice(self.module.classes[value.name].members))
         return value
 
 
@@ -557,16 +580,42 @@ def smaller(value):
                     yield Special(value.code, (*value.parts[:i], less, *value.parts[i + 1:]))
     elif kind is Make:
         for i, (name, kwargs) in enumerate(value.calls):
-            yield Make(value.name, value.kwargs, value.calls[:i] + value.calls[i + 1:])
+            yield replace(value, calls=value.calls[:i] + value.calls[i + 1:])
             rest = [{k: v for k, v in kwargs.items() if k != key} for key in kwargs]
             rest += [{**kwargs, key: less} for key, item in kwargs.items() for less in smaller(item)]
             for less in rest:
-                yield Make(value.name, value.kwargs, (*value.calls[:i], (name, less), *value.calls[i + 1:]))
+                yield replace(value, calls=(*value.calls[:i], (name, less), *value.calls[i + 1:]))
         for key in value.kwargs:
-            yield Make(value.name, {k: v for k, v in value.kwargs.items() if k != key}, value.calls)
+            yield replace(value, kwargs={k: v for k, v in value.kwargs.items() if k != key})
         for key, item in value.kwargs.items():
             for less in smaller(item):
-                yield Make(value.name, {**value.kwargs, key: less}, value.calls)
+                yield replace(value, kwargs={**value.kwargs, key: less})
+
+
+def _looked_up(node):
+    """The key in data["key"] or data.get("key")."""
+    if isinstance(node, ast.Subscript):
+        key = node.slice
+    elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") in ("get", "pop") and node.args:
+        key = node.args[0]
+    else:
+        return
+    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+        yield key.value
+
+
+def _reads_json(node):
+    return (isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) in ("loads", "load")
+            and getattr(getattr(node.func, "value", None), "id", "json") == "json")
+
+
+def _plain(value):
+    """The parts of a value that JSON knows."""
+    if isinstance(value, dict):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_plain(v) for v in value]
+    return value if isinstance(value, (int, float, str, bool, type(None))) else str(value)
 
 
 def _compiles(pattern):

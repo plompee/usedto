@@ -1,3 +1,3 @@
 """A git diff that shows what your Python code used to do, and what it does now."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
